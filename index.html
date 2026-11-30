@@ -530,7 +530,7 @@
   </div>
   <form class="ask" data-form="ask" novalidate role="search">
     <label class="sr" for="q">Ask</label>
-    <input id="q" type="search" placeholder="Ask what another team decided" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Ask about your team's or other teams' workstreams" autocomplete="off" enterkeyhint="search">
     <button class="btn solid" type="submit">Ask</button>
   </form>
   <p id="ask-error" role="alert" hidden></p>
@@ -826,7 +826,7 @@ function renderLogin() {
   const slackMsg = () => `<div class="lp-msg">
       <span class="lp-av"><img src="icons/logo.svg" alt=""></span>
       <div><b>Index</b><span class="app">APP</span>
-        <p><b>Asked on behalf of Felicia.</b> The files don't settle this, so you're the person who'd know.<br>Whenever you have a moment, your answer helps the whole team.</p>
+        <p><b>Asked on behalf of Felicia.</b><br>Help fill in missing context, which will be saved for the whole team.</p>
         <p><b>How long before a card reminder is sent?</b></p>
         <p class="lp-quote">48 hours. The cards spec says 48, and the Nov 12 design review left Marcus's 24-hour idea open.</p>
         <p class="lp-ctx">Evidence: cards-spec.txt · Design review, Nov 12</p>
@@ -858,14 +858,14 @@ function renderLogin() {
     <section class="lp-hero" id="top">
       <div class="lp-in">
         <h1 class="lp-h1">Cross-team knowledge that stays up&#8209;to&#8209;date, <em>so you’re never out of the loop.</em></h1>
-        <p class="lp-sub">The agentic, self-repairing knowledge base for product teams. Context you can trust.</p>
+        <p class="lp-sub">The agentic, self-growing knowledge base for product teams. Context you can trust.</p>
         <div class="lp-cta">
           <button class="lp-pill dark lg" type="button" data-act="guest">Try the guest demo</button>
           <a class="lp-pill soft lg" href="#signin">Sign in</a>
         </div>
         <div class="lp-stage" aria-hidden="true">
           <div class="lp-win app">
-            <div class="lp-bar"><i></i><i></i><i></i><span>localhost:8732</span></div>
+            <div class="lp-bar"><i></i><i></i><i></i></div>
             <div class="mock">
               ${appHead('How long before a card reminder is sent?')}
               <div class="wrap">
@@ -1016,7 +1016,7 @@ function renderLogin() {
       <div class="lp-in lp-foot-in">
         <div>
           <a class="lp-logo" href="#top"><img src="icons/logo.svg" alt=""> Index</a>
-          <p>The agentic, self-repairing knowledge base for product teams.</p>
+          <p>The agentic, self-growing knowledge base for product teams.</p>
         </div>
         <div><h4>Product</h4><nav aria-label="Product"><a href="#features">Features</a><a href="#sources">Connectors</a><a href="#how">How it works</a><a href="#signin">Sign in</a></nav></div>
         <div><h4>Legal</h4><nav aria-label="Legal"><a href="#privacy" data-act="legal" data-arg="privacy">Privacy</a><a href="#terms" data-act="legal" data-arg="terms">Terms</a><a href="#security-page" data-act="legal" data-arg="security">Security</a></nav></div>
@@ -1656,7 +1656,7 @@ function render() {
   const toggle = $('mode-toggle');
   toggle.hidden = !state.live;
   toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.arg === 'real') === realMode())));
-  if (q) q.placeholder = realMode() ? 'Ask about your folders, repos, and Slack' : 'Ask what another team decided';
+  if (q) q.placeholder = "Ask about your team's or other teams' workstreams";
   const n = needsMe().length;
   const count = $('bell-count');
   count.hidden = !state.authed || !state.notifyCards || n === 0;
@@ -1666,6 +1666,12 @@ function render() {
   const pop = $('bell-pop');
   pop.hidden = !state.bell;
   pop.innerHTML = state.bell ? bellHTML() : '';
+  if (state.bell && pop.offsetParent) {
+    // Sit just under the Cards button, right edges lined up.
+    const b = bell.getBoundingClientRect(), p = pop.offsetParent.getBoundingClientRect();
+    pop.style.top = `${b.bottom - p.top + 6}px`;
+    pop.style.right = `${Math.max(12, p.right - b.right)}px`;
+  }
   document.title = state.view === 'login' ? 'Index · Cross-team knowledge that stays up-to-date' : 'Index';
   const problems = audit();
   window.__auditErrors = problems;
@@ -2001,6 +2007,14 @@ function onSubmit(name, form) {
     return;
   }
   if (name === 'live-known') { liveSaveKnown(form); return; }
+  if (name === 'live-new-stream') {
+    const nm = form.querySelector('#lws-name').value.trim(), desc = form.querySelector('#lws-desc').value.trim();
+    if (!nm) { state.formError = 'Name the workstream first.'; render(); $('lws-name')?.focus(); return; }
+    api('/api/workstreams', { method: 'POST', body: JSON.stringify({ name: nm, desc }) })
+      .then(st => { state.live = st; state.composing = false; state.formError = ''; render(); })
+      .catch(err => { state.formError = err.message; render(); });
+    return;
+  }
   if (name === 'live-folder') { liveAddFolder(form); return; }
   if (name === 'live-repo') { liveAddRepo(form); return; }
   if (name === 'live-slack-card') { const f = state.forceSend; state.forceSend = false; liveSendCard(form, f); return; }
@@ -2563,6 +2577,12 @@ function onLiveAct(act, arg) {
     api('/api/overlaps/dismiss', { method: 'POST', body: JSON.stringify({ id: arg, dismissed: act === 'live-overlap-dismiss' }) }).then(s => { state.live = s; render(); }).catch(err => toast(err.message));
     return;
   }
+  if (act === 'live-watch' || act === 'live-unwatch') {
+    api('/api/workstreams/watch', { method: 'POST', body: JSON.stringify({ id: arg, watch: act === 'live-watch' }) }).then(st => { state.live = st; render(); }).catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-new-stream') { state.composing = true; state.formError = ''; render(); $('lws-name')?.focus(); return; }
+  if (act === 'live-cancel-stream') { state.composing = false; state.formError = ''; render(); return; }
   if (act === 'live-stale-ask') {
     const d = state.live.stale.find(x => x.key === arg);
     const owner = d.owner.replace(/\s*\(.*\)$/, '');
@@ -2696,7 +2716,7 @@ function githubBlockHTML() {
 function renderRealHome() {
   const has = liveFolders().length || liveRepos().length || liveSlack().connected;
   return `<div class="wrap">
-    ${has ? liveHomeHTML() : `${inboxHTML()}${overlapsHTML()}<section class="empty-real">
+    ${has ? liveHomeHTML() : `${inboxHTML()}${overlapsHTML()}${streamsHTML()}<section class="empty-real">
       <h2>Connect your first source</h2>
       <p class="muted">Add a folder on this machine, a GitHub repo, or Slack. Then ask what another team decided.</p>
       <p><button class="btn solid" type="button" data-act="settings">Open Settings</button></p>
@@ -2712,7 +2732,7 @@ function liveHomeHTML() {
   return `${inboxHTML()}${overlapsHTML()}${waiting.length ? `<section id="slack-waiting"><h2>Waiting on Slack</h2>${waiting.map(c => `<div class="line"><span class="grow"><strong>${esc(c.question)}</strong><span class="clip">${c.status === 'queued' ? `For ${esc(c.toName)}, goes out ${esc(when(c.sendAfter))}` : `With ${esc(c.toName)}, sent ${esc(timeAgo(c.sentAt || c.at))}`}</span></span></div>`).join('')}</section>` : ''}<section id="folder">
     <h2>Known from your sources</h2>
     ${known.length ? known.map(k => row(k.question, k.answer, 'live-known', k.id)).join('') : '<p class="muted">Ask a question about your folders or repos. Answers you file show up here.</p>'}
-  </section>`;
+  </section>${streamsHTML()}`;
 }
 
 // Passages shown on home cards open in the same evidence view as an ask's citations.
@@ -2781,6 +2801,31 @@ function staleHTML() {
         </div>
       </div>`;
     }).join('')}
+  </section>`;
+}
+
+function streamsHTML() {
+  const all = state.live?.workstreams || [];
+  const near = all.filter(w => w.status === 'none'), mine = all.filter(w => w.status !== 'none');
+  const people = w => `<p class="from" style="font-size:14px">${(w.people || []).map(n => `<span class="initial">${esc(n[0])}</span> ${esc(n)}`).join(' &nbsp; ')}</p>`;
+  return `${near.length ? `<section id="nearby">
+    <h2>Nearby</h2>
+    ${near.map(w => `<div class="item"><strong>${esc(w.name)}</strong><p class="clip" style="margin:6px 0 8px">${esc(w.near || w.desc)}</p>${people(w)}<div class="actions"><button class="btn" type="button" data-act="live-watch" data-arg="${esc(w.id)}">Watch ${esc(w.name)}</button></div></div>`).join('')}
+  </section>` : ''}
+  <section id="streams">
+    <h2>Your workstreams</h2>
+    ${mine.map(w => `<div class="line"><span class="grow"><strong>${esc(w.name)}</strong><span class="clip">${esc(w.desc)}</span></span><span class="muted" style="font-size:14px">${w.status === 'working' ? 'Working' : `Watching · <button class="text" type="button" data-act="live-unwatch" data-arg="${esc(w.id)}">Stop</button>`}</span></div>`).join('') || '<p class="muted">No workstreams yet.</p>'}
+    ${state.composing ? `<form class="stack" data-form="live-new-stream" novalidate style="margin-top:12px">
+      <label for="lws-name">Name</label>
+      <input id="lws-name" autocomplete="off">
+      <label for="lws-desc">What it is for</label>
+      <input id="lws-desc" autocomplete="off">
+      <div class="actions">
+        <button class="btn solid" type="submit">Create workstream</button>
+        <button class="btn" type="button" data-act="live-cancel-stream">Cancel</button>
+      </div>
+      ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+    </form>` : '<p><button class="text" type="button" data-act="live-new-stream">New workstream</button></p>'}
   </section>`;
 }
 

@@ -24,6 +24,7 @@ await write('overlaps.json', overlaps.map(o => ({ ...o, dismissed: false })));
 const stale = await read('stale.json', {});
 for (const [k, v] of Object.entries(stale)) { if (v.by === 'Index' && v.at?.startsWith('2026-11-30T09:00')) delete v.resolved; else delete stale[k]; }
 await write('stale.json', stale);
+await write('workstreams.json', JSON.parse(await readFile(path.join(root, 'scripts/workstreams-seed.json'), 'utf8')));
 await rm(path.join(dir, 'known.json'), { force: true });
 await rm(path.join(dir, 'cards.json'), { force: true });
 // Accounts people created while you practiced, and their workspaces.

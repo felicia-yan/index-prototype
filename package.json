@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server.mjs",
     "demo:reset": "node scripts/demo-reset.mjs",
-    "tunnel": "node scripts/tunnel.mjs"
+    "tunnel": "node scripts/tunnel.mjs",
+    "slack:clear": "node scripts/slack-clear.mjs"
   },
   "engines": {
     "node": ">=20.12"

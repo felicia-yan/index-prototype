@@ -70,6 +70,7 @@ export class Workspace {
     this.team = await readJSON(this.file('team.json'), []);
     this.inbox = await readJSON(this.file('inbox.json'), []);
     this.overlaps = await readJSON(this.file('overlaps.json'), []);
+    this.workstreams = await readJSON(this.file('workstreams.json'), []);
     this.stale = await readJSON(this.file('stale.json'), {});
     // Folders
     const saved = await readJSON(this.file('folders.json'), []);
@@ -138,6 +139,24 @@ export class Workspace {
     if (!o) return;
     o.dismissed = dismissed;
     await this.save('overlaps.json', this.overlaps);
+  }
+
+  // ---------- Workstreams ----------
+
+  async watchStream(id, watch = true) {
+    const w = this.workstreams.find(x => x.id === id);
+    if (!w || w.status === 'working') return;
+    w.status = watch ? 'watching' : 'none';
+    await this.save('workstreams.json', this.workstreams);
+  }
+
+  async newStream(name, desc) {
+    name = String(name || '').trim().slice(0, 80); desc = String(desc || '').trim().slice(0, 300);
+    if (!name) return 'Give the workstream a name.';
+    if (this.workstreams.some(w => w.name.toLowerCase() === name.toLowerCase())) return 'You already have a workstream with that name.';
+    this.workstreams.push({ id: crypto.randomUUID().slice(0, 8), name, status: 'working', desc: desc || 'No description yet.', people: [this.profile.name].filter(Boolean) });
+    await this.save('workstreams.json', this.workstreams);
+    return '';
   }
 
   // ---------- Docs that may be out of date ----------
@@ -503,6 +522,7 @@ export class Workspace {
       team: this.teamOut(),
       inbox: this.inbox.filter(q => q.status === 'needs-you' || Date.now() - Date.parse(q.answeredAt || q.passedAt || 0) < 7 * 86_400_000),
       overlaps: this.overlaps,
+      workstreams: this.workstreams,
       stale: Object.entries(this.stale).filter(([, v]) => !v.resolved).map(([key, v]) => ({ key, ...v })),
       profile: this.profile,
       folders: this.folders.map(f => ({ path: pretty(f), name: path.basename(f), uploaded: this.isUpload(f), ...(this.folderStats.get(f) || { files: 0, passages: 0, skipped: 0 }) })),

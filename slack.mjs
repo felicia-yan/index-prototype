@@ -331,17 +331,15 @@ export class Slack {
   }
 
   framing(variant) {
-    // A: no time at all. B: a soft "this week", still no deadline.
-    return variant === 'b'
-      ? 'If you get a chance this week, a quick answer would help the team.'
-      : 'Whenever you have a moment, your answer helps the whole team.';
+    // Both variants use the same line for now.
+    return 'Help fill in missing context, which will be saved for the whole team.';
   }
 
   blocks(cards) {
     const who = this.askerName || 'a teammate';
     const open = cards.filter(c => c.status === 'waiting');
     const head = cards.length === 1
-      ? `*Asked on behalf of ${esc(who)}.* The files don't settle this, so you're the person who'd know.`
+      ? `*Asked on behalf of ${esc(who)}.*`
       : `*Asked on behalf of ${esc(who)}.* ${cards.length} questions from the same work. Answer any of them.`;
     const blocks = [
       { type: 'section', text: { type: 'mrkdwn', text: `${head}\n${this.framing(cards[0].variant)}` } },

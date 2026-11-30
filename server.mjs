@@ -324,6 +324,16 @@ const server = createServer(async (req, res) => {
       await ws.dismissOverlap(id, dismissed !== false);
       return ok();
     }
+    if (url.pathname === '/api/workstreams/watch' && req.method === 'POST') {
+      const { id, watch } = await body(req);
+      await ws.watchStream(id, watch !== false);
+      return ok();
+    }
+    if (url.pathname === '/api/workstreams' && req.method === 'POST') {
+      const { name, desc } = await body(req);
+      const problem = await ws.newStream(name, desc);
+      return problem ? send(res, 400, { error: problem }) : ok();
+    }
     if (url.pathname === '/api/stale/resolve' && req.method === 'POST') {
       const { key } = await body(req);
       await ws.resolveStale(key);

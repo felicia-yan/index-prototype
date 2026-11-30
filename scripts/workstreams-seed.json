@@ -1,0 +1,52 @@
+[
+  {
+    "id": "cards",
+    "name": "Cards",
+    "status": "working",
+    "desc": "How a missing fact becomes one Slack card, and how it gets answered.",
+    "people": [
+      "Diego Sanchez Tirado",
+      "Felicia Yan",
+      "Carolyn Lee"
+    ]
+  },
+  {
+    "id": "setup",
+    "name": "Setup flow",
+    "status": "working",
+    "desc": "The quick popup that connects a folder, a repo, and Slack.",
+    "people": [
+      "Carolyn Lee",
+      "Isaac Were"
+    ]
+  },
+  {
+    "id": "metrics",
+    "name": "Beta metrics",
+    "status": "watching",
+    "desc": "Targets for week 4 of the beta, like how fast cards get answered.",
+    "people": [
+      "Itai Reingold-Nutman"
+    ]
+  },
+  {
+    "id": "connectors",
+    "name": "Connectors",
+    "status": "none",
+    "desc": "Which sources Index reads, and how it syncs them.",
+    "people": [
+      "Isaac Were"
+    ],
+    "near": "The setup flow you're designing connects these same sources."
+  },
+  {
+    "id": "research",
+    "name": "PM interviews",
+    "status": "none",
+    "desc": "What PMs said about getting asked questions by a tool.",
+    "people": [
+      "Janus Tsen"
+    ],
+    "near": "Janus heard how PMs want to be asked, which shapes card wording."
+  }
+]
