@@ -26,6 +26,9 @@ for (const [k, v] of Object.entries(stale)) { if (v.by === 'Index' && v.at?.star
 await write('stale.json', stale);
 await rm(path.join(dir, 'known.json'), { force: true });
 await rm(path.join(dir, 'cards.json'), { force: true });
+// Accounts people created while you practiced, and their workspaces.
+await rm(path.join(dir, 'users.json'), { force: true });
+await rm(path.join(dir, 'accounts'), { recursive: true, force: true });
 // A new session secret signs out every browser, so the demo starts on the landing page.
 if (!process.env.INDEX_SESSION_SECRET) await rm(path.join(dir, 'session-secret'), { force: true });
 console.log('Demo reset. Start Index with npm start.');

@@ -245,6 +245,7 @@ export class Workspace {
   // ---------- Folders ----------
 
   async addFolder(p) {
+    if (this.hosted) return 'Upload a folder instead.';
     const folder = resolveFolder(p);
     let info;
     try { info = await stat(folder); } catch { return `No folder at ${pretty(folder)}.`; }

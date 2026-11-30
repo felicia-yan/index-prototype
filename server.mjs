@@ -37,6 +37,11 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '';
 const SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
 const AUTH = SUPABASE ? 'supabase' : PASSWORD ? 'password' : 'open';
+// Sites allowed to send requests here besides this server itself, like the Vercel site that
+// forwards /api to this laptop. Comma-separated; * matches one part of a name.
+const ALLOWED_ORIGINS = (process.env.INDEX_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean)
+  .map(o => new RegExp('^' + o.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+') + '$', 'i'));
+const allowedOrigin = origin => ALLOWED_ORIGINS.some(r => r.test(origin));
 const DATA_DIR = process.env.INDEX_DATA_DIR ? path.resolve(process.env.INDEX_DATA_DIR) : path.join(ROOT, '.index-data');
 
 // ---------- Session secret: from .env, or a random one kept on disk ----------
@@ -67,7 +72,8 @@ function workspaceFor(id) {
   if (!workspaces.has(id)) {
     const owner = id === 'owner' || id === ownerId;
     const dir = owner ? DATA_DIR : path.join(DATA_DIR, 'accounts', id.replace(/[^A-Za-z0-9-]/g, ''));
-    workspaces.set(id, new Workspace({ id, dir, owner, hosted: HOSTED, argFolders: process.argv.slice(2) }).load());
+    // Only the owner may pick folders on this machine. Everyone else uploads them.
+    workspaces.set(id, new Workspace({ id, dir, owner, hosted: HOSTED || !owner, argFolders: process.argv.slice(2) }).load());
   }
   return workspaces.get(id);
 }
@@ -81,6 +87,22 @@ async function claimOwner(user) {
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(OWNER_FILE, JSON.stringify({ id: user.id, email: user.email, at: new Date().toISOString() }, null, 2));
   console.log(`Owner account: ${user.email}`);
+}
+
+// ---------- Accounts on this server (when Supabase isn't set up) ----------
+//
+// People create an account with name, email, and password. Passwords are kept only as
+// scrypt hashes. Each account gets its own workspace, like a Supabase account would.
+
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+let USERS = await readJSON(USERS_FILE, []);
+const saveUsers = async () => { await mkdir(DATA_DIR, { recursive: true }); await writeFile(USERS_FILE, JSON.stringify(USERS, null, 2), { mode: 0o600 }); };
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return { salt, hash: crypto.scryptSync(String(password), salt, 64).toString('hex') };
+}
+function checkPassword(user, password) {
+  const { hash } = hashPassword(password, user.salt);
+  return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(user.hash, 'hex'));
 }
 
 // ---------- Sessions ----------
@@ -102,7 +124,7 @@ function sessionFrom(req) {
   try {
     const s = JSON.parse(Buffer.from(payload, 'base64url').toString());
     if (s.exp < Date.now()) return null;
-    if (AUTH === 'password' && s.id !== 'owner') return null;
+    if (AUTH === 'password' && s.id !== 'owner' && !USERS.some(u => u.id === s.id)) return null;
     return s;
   } catch { return null; }
 }
@@ -166,6 +188,7 @@ async function status(ws, session) {
     ...(await ws.status()),
     auth: AUTH,
     epoch: EPOCH,
+    signupOpen: AUTH !== 'open',
     passwordSet: AUTH !== 'open',
     usernameSet: AUTH === 'password' && Boolean(USERNAME),
     account: { email: session.email || '', owner: ws.owner, name: ws.profile.name, setupDone: ws.profile.setupDone },
@@ -195,7 +218,7 @@ const server = createServer(async (req, res) => {
     // writes from this page itself, as JSON.
     if (req.method === 'POST') {
       const origin = req.headers.origin;
-      const own = origin && new URL(origin).host === req.headers.host;
+      const own = origin && (new URL(origin).host === req.headers.host || allowedOrigin(origin));
       if (!own || !String(req.headers['content-type'] || '').startsWith('application/json')) {
         return send(res, 403, { error: 'Requests must come from the Index page.' });
       }
@@ -203,12 +226,23 @@ const server = createServer(async (req, res) => {
 
     // --- signing in ---
     if (url.pathname === '/api/auth/signup' && req.method === 'POST') {
-      if (!SUPABASE) return send(res, 400, { error: 'Accounts need Supabase. Set SUPABASE_URL and SUPABASE_ANON_KEY.' });
+      if (AUTH === 'open') return send(res, 400, { error: 'This Index has no sign-in, so there are no accounts to create.' });
       if (tooMany(req)) return send(res, 429, { error: 'Too many tries. Wait a few minutes.' });
       const { email, password, name } = await body(req);
       const e = String(email || '').trim().toLowerCase();
       if (!validEmail(e)) return send(res, 400, { error: 'Enter your email.' });
       if (String(password || '').length < 8) return send(res, 400, { error: 'Use a password with at least 8 characters.' });
+      if (!SUPABASE) {
+        if (USERS.some(u => u.email === e) || e === USERNAME.toLowerCase()) return send(res, 400, { error: 'An account with that email already exists. Sign in instead.' });
+        const user = { id: crypto.randomUUID(), email: e, name: String(name || '').trim().slice(0, 60), ...hashPassword(password), at: new Date().toISOString() };
+        USERS.push(user);
+        await saveUsers();
+        const ws = await workspaceFor(user.id);
+        if (user.name) await ws.setProfile({ name: user.name });
+        const session = { id: user.id, email: user.email };
+        res.setHeader('set-cookie', cookie(req, makeSession(session), SESSION_DAYS * 86_400));
+        return send(res, 200, await status(ws, session));
+      }
       const data = await supabase('signup', { email: e, password, data: { name: String(name || '').trim().slice(0, 60) } });
       if (data.error) return send(res, 400, { error: data.error });
       const user = data.user || (data.id ? data : null);
@@ -236,8 +270,17 @@ const server = createServer(async (req, res) => {
         res.setHeader('set-cookie', cookie(req, makeSession(session), SESSION_DAYS * 86_400));
         return send(res, 200, await status(ws, session));
       }
-      const userOk = !USERNAME || String(username || '').trim().toLowerCase() === USERNAME.toLowerCase();
-      if (!passwordMatches(password) || !userOk) return send(res, 401, { error: USERNAME ? 'That username or password is not right.' : 'That password is not right.' });
+      const who = String(username || email || '').trim().toLowerCase();
+      const account = USERS.find(u => u.email === who);
+      if (account) {
+        if (!checkPassword(account, password)) return send(res, 401, { error: 'That email or password is not right.' });
+        const ws = await workspaceFor(account.id);
+        const session = { id: account.id, email: account.email };
+        res.setHeader('set-cookie', cookie(req, makeSession(session), SESSION_DAYS * 86_400));
+        return send(res, 200, await status(ws, session));
+      }
+      const userOk = !USERNAME || who === USERNAME.toLowerCase();
+      if (!passwordMatches(password) || !userOk) return send(res, 401, { error: 'That username or password is not right.' });
       const session = { id: 'owner', email: USERNAME };
       res.setHeader('set-cookie', cookie(req, makeSession(session), SESSION_DAYS * 86_400));
       return send(res, 200, await status(await workspaceFor('owner'), session));
@@ -250,7 +293,7 @@ const server = createServer(async (req, res) => {
     const session = url.pathname.startsWith('/api/') ? sessionFrom(req) : null;
     if (url.pathname.startsWith('/api/') && !session) {
       // Signed out, the page only learns how to sign in.
-      if (url.pathname === '/api/status') return send(res, 200, { locked: true, epoch: EPOCH, hosted: HOSTED, auth: AUTH, passwordSet: true, usernameSet: AUTH === 'password' && Boolean(USERNAME) });
+      if (url.pathname === '/api/status') return send(res, 200, { locked: true, epoch: EPOCH, hosted: HOSTED, auth: AUTH, signupOpen: AUTH !== 'open', passwordSet: true, usernameSet: AUTH === 'password' && Boolean(USERNAME) });
       return send(res, 401, { error: 'Sign in to use your account.', locked: true });
     }
     const ws = session ? await workspaceFor(session.id) : null;
@@ -306,14 +349,14 @@ const server = createServer(async (req, res) => {
       return problem ? send(res, 400, { error: problem }) : ok();
     }
     if (url.pathname === '/api/folders' && req.method === 'POST') {
-      if (HOSTED) return send(res, 400, { error: 'On the hosted server, upload a folder instead.' });
+      if (ws.hosted) return send(res, 403, { error: 'Upload a folder instead.' });
       const { path: p } = await body(req);
       if (!p || !String(p).trim()) return send(res, 400, { error: 'Enter a folder path.' });
       const problem = await ws.addFolder(p);
       return problem ? send(res, 400, { error: problem }) : ok();
     }
     if (url.pathname === '/api/folders/pick' && req.method === 'POST') {
-      if (HOSTED) return send(res, 400, { error: 'On the hosted server, upload a folder instead.' });
+      if (ws.hosted) return send(res, 403, { error: 'Upload a folder instead.' });
       if (process.platform !== 'darwin') return send(res, 400, { error: 'The folder chooser works on macOS. Type the path instead.' });
       const picked = await chooseFolder();
       if (picked.cancelled) return send(res, 200, { cancelled: true });
