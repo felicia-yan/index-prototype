@@ -439,7 +439,8 @@
 
   .lp-sec { padding: 120px 0 0; }
   .lp-faq-h { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 16px; }
-  #faq .faq { max-width: 760px; }
+  #faq .faq { max-width: 760px; margin-left: auto; margin-right: auto; }
+  #faq .lp-faq-h { text-align: center; }
   .lp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: center; }
   .lp-row:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .lp-row:nth-child(even) .lp-row-text { order: 2; }
@@ -1009,9 +1010,9 @@ function renderLogin() {
       <div class="lp-in">
         <h2>Never be the last to know.</h2>
         <ol class="lp-steps">
-          <li><span class="n">01</span><b>Sync your tool stack</b><p>Hook up your folders, GitHub, and Slack.</p></li>
+          <li><span class="n">01</span><b>Sync your tool stack</b><p>Hook up connectors like your local folders, GitHub, Slack, and more.</p></li>
           <li><span class="n">02</span><b>Search for the latest info</b><p>Ask anything. You’ll see what’s current, and what’s out of date.</p></li>
-          <li><span class="n">03</span><b>Get answers from other teams</b><p>If nobody wrote it down, the right person gets one quick question.</p></li>
+          <li><span class="n">03</span><b>Get answers from other teams</b><p>If nobody wrote it down, the right person gets one quick question. Index saves the answer.</p></li>
         </ol>
       </div>
     </section>
@@ -1033,7 +1034,7 @@ function renderLogin() {
 
     <section class="lp-sec" id="faq">
       <div class="lp-in">
-        <h2 class="lp-faq-h">Questions</h2>
+        <h2 class="lp-faq-h">FAQ</h2>
         ${faqHTML()}
       </div>
     </section>
@@ -1049,7 +1050,6 @@ function renderLogin() {
           <div>
           ${state.live && (state.live.auth === 'supabase' || state.live.signupOpen) ? accountFormHTML() : `
             <h3>Sign in</h3>
-            <p>Use your own folders, GitHub, and Slack.</p>
             <form class="stack" data-form="login" novalidate>
               ${state.live && state.live.usernameSet ? `<label for="login-user">Username</label>
               <input id="login-user" autocomplete="username" value="${esc(state.loginUser || '')}">` : ''}
@@ -1250,7 +1250,6 @@ function renderUnlock() {
   return `<div class="wrap">
     <p><button class="text" type="button" data-act="home">Back to the demo</button></p>
     <h1>Sign in to your account</h1>
-    <p class="muted">Your folders, repos, and Slack are behind a sign-in. The demo stays open to guests.</p>
     <form class="stack" data-form="unlock" novalidate style="margin-top:18px">
       ${state.live && state.live.usernameSet ? `<label for="unlock-user">Username</label>
       <input id="unlock-user" autocomplete="username">` : ''}
@@ -1299,7 +1298,7 @@ function accountFormHTML() {
       <button type="button" role="tab" aria-selected="${!up}" data-act="auth-tab" data-arg="signin">Sign in</button>
       <button type="button" role="tab" aria-selected="${up}" data-act="auth-tab" data-arg="signup">Create account</button>
     </div>
-    <p>${up ? 'Set up your own Index in a couple of minutes.' : 'Use your own folders, GitHub, and Slack.'}</p>
+    ${up ? '<p>Set up your own Index in a couple of minutes.</p>' : ''}
     ${state.authNote ? `<p class="filed">${esc(state.authNote)}</p>` : ''}
     <form class="stack" data-form="${up ? 'signup' : 'login'}" novalidate>
       ${up ? `<label for="signup-name">Your name</label><input id="signup-name" autocomplete="name" value="${esc(state.signupName || '')}">` : ''}
