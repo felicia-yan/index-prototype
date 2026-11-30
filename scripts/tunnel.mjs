@@ -16,8 +16,15 @@ const file = path.join(root, 'vercel.json');
 
 const cf = spawn('cloudflared', ['tunnel', '--url', `http://localhost:${port}`], { stdio: ['ignore', 'pipe', 'pipe'] });
 cf.on('error', () => { console.error('cloudflared is not installed. Run: brew install cloudflared'); process.exit(1); });
-let done = false;
+let done = false, last = '';
+cf.on('exit', code => {
+  if (done) { console.log('Tunnel closed.'); process.exit(code || 0); }
+  if (/429/.test(last)) console.error('Cloudflare is limiting new tunnels right now (429). Wait a few minutes and run npm run tunnel again.');
+  else console.error('cloudflared stopped before the tunnel started:\n' + last.trim().split('\n').slice(-3).join('\n'));
+  process.exit(1);
+});
 const scan = async chunk => {
+  last = (last + String(chunk)).slice(-2000);
   const m = String(chunk).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
   if (!m || done) return;
   done = true;

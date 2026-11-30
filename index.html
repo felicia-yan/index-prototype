@@ -8,7 +8,7 @@
 <link rel="icon" href="icons/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Newsreader:opsz,wght@6..72,480;6..72,560&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;600;700&family=Newsreader:opsz,wght@6..72,480;6..72,560&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
@@ -69,7 +69,18 @@
   }
   .brand img { height: 22px; width: auto; }
   .text { font-weight: 600; font-size: 15px; color: var(--brand); }
-  .you { font-size: 14px; color: var(--muted); }
+  .you { font-size: 14px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  .you .initial { width: 30px; height: 30px; font-size: 13px; }
+  .you.guest .initial { background: var(--muted); }
+  .faq { border-top: 1px solid var(--line); margin-top: 8px; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--muted); font-weight: 400; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { margin: 10px 0 0; color: var(--muted); max-width: 62ch; }
+  .legal h2 { font-size: 18px; margin: 28px 0 6px; }
+  .legal p { max-width: 64ch; }
   .mode { display: inline-flex; border: 1px solid var(--line); }
   .mode button { background: none; border: 0; padding: 0 12px; min-height: 38px; font-size: 14px; color: var(--muted); }
   .mode button[aria-pressed="true"] { background: var(--ink); color: var(--field); font-weight: 600; }
@@ -85,7 +96,17 @@
   }
   .modenote { font-size: 14px; color: var(--muted); border: 1px solid var(--line); background: var(--sheet); padding: 10px 14px; }
   .empty-real { border: 1px dashed var(--line); padding: 22px 20px; margin-top: 18px; }
-  .empty-real h2 { margin-top: 0; }
+  .empty-real h2 { margin-top: 0; font-size: 20px; text-transform: none; letter-spacing: -0.01em; }
+  .empty-real { background: var(--sheet); border-style: solid; padding: 26px 24px; margin-bottom: 28px; }
+  .empty-real:has(.es-arc) { text-align: center; padding: 30px 20px 26px; background: none; border: 0; }
+  .es-arc { display: flex; justify-content: center; align-items: flex-start; gap: 14px; height: 86px; margin-bottom: 18px; }
+  .es-arc span { width: 50px; height: 50px; display: grid; place-items: center; background: var(--sheet); border: 1px solid var(--line); color: var(--ink); }
+  .es-arc span:nth-child(1) { margin-top: 34px; transform: rotate(-24deg); }
+  .es-arc span:nth-child(2) { margin-top: 10px; transform: rotate(-12deg); }
+  .es-arc span:nth-child(4) { margin-top: 10px; transform: rotate(12deg); }
+  .es-arc span:nth-child(5) { margin-top: 34px; transform: rotate(24deg); }
+  .es-arc img, .es-arc svg { width: 22px; height: 22px; }
+  .es-go span { margin-left: 6px; }
   .ask { gap: 8px; }
   .ask input, .stack input, .stack textarea, .stack select {
     width: 100%;
@@ -139,8 +160,7 @@
     background: var(--sheet);
     border: 1px solid var(--line);
     padding: 22px 20px 16px;
-    margin: 14px 0 8px;
-    max-width: 640px;
+    margin: 14px 6px 8px 0;
   }
   .card.open { box-shadow: var(--shadow); }
   .tab {
@@ -248,7 +268,7 @@
   .srcpanel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
   .srcpanel-head h2 { margin: 0; }
   .srcpanel-head p { margin: 0; font-size: 14px; }
-  .srcpanel-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(150px, 1fr); gap: 24px; margin-top: 18px; }
+  .srcpanel-body { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 18px; }
   .folders { min-width: 0; }
   .folders h3 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
   .folders h3.gh-h { display: flex; align-items: center; gap: 7px; margin-top: 22px; }
@@ -256,7 +276,7 @@
   .tabs { display: flex; border-bottom: 1px solid var(--lp-line, var(--line)); margin: 0 0 14px; }
   .tabs button { background: none; border: 0; padding: 0 0 10px; margin-right: 22px; font-size: 18px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-  .initial { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .initial { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-weight: 300; font-size: 14px; }
   .setup .srcpanel { margin-top: 22px; }
   .srcpanel.team .flist li { gap: 12px; }
   .srcpanel.team .addf input:first-of-type { flex: 2; }
@@ -418,6 +438,8 @@
   .lp-tiles img, .lp-tiles svg { width: 19px; height: 19px; color: var(--lp-ink); }
 
   .lp-sec { padding: 120px 0 0; }
+  .lp-faq-h { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 16px; }
+  #faq .faq { max-width: 760px; }
   .lp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: center; }
   .lp-row:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .lp-row:nth-child(even) .lp-row-text { order: 2; }
@@ -631,18 +653,39 @@ const ROUTES = [
   { test: /permission|api gateway|per-key scope|architecture review/i, files: 'perm' },
 ];
 
-const HELP = {
-  asking: ['Asking', 'Type a question in the bar. If the files already agree, Index answers and cites the passage. If they do not, Index drafts a card for the person who would know. The same question later is answered from what they confirmed.'],
-  cards: ['Cards', 'A card is one question, a drafted answer, and the passages it came from. The person it is for can Confirm, Correct, or say Not me. Confirm files their answer. Correct replaces the draft with what they write. Not me hands the same card to the other person named in it. Nothing is sent to Slack or email.'],
-  evidence: ['Evidence', 'A citation opens the passage Index used. It is not a folder to browse. If a source is blocked in Settings, the title can still appear and the passage stays hidden.'],
-  overlaps: ['Overlaps', 'An overlap is two plans that disagree. The action on it is a card to the person who can settle it. Dismiss hides it until you undo.'],
-  sources: ['Sources', 'Specs, code, Desktop, Drive, and Slack start allowed. Downloads starts blocked. Allow or block each one. Index only reads what you allow.'],
-};
+const FAQ = [
+  ['What is Index?', 'A search bar for what your team has decided. It reads your folders, GitHub repos, and Slack, answers with the source, and flags docs that look out of date.'],
+  ['What if nothing written down answers my question?', 'Index suggests the person most likely to know. You choose whether to send them a card on Slack. They answer with a button or a reply, and the answer is saved for the whole team.'],
+  ['Does Index message people on its own?', 'No. A card only goes out when you choose Send card. It says who asked, and there is no deadline.'],
+  ['What does Index read in Slack?', 'Only channels you invite @Index to, and replies to the cards it sends. It does not read other channels or direct messages.'],
+  ['How does it know a doc is out of date?', 'When two sources disagree, Index flags the older one and says why. You can mark the flag as fixed.'],
+  ['What is the guest demo?', 'A sample company with made-up people and files. Nothing is connected, and nothing you do there leaves your browser.'],
+  ['Can I make my own account?', 'Yes. On this prototype, new accounts can upload files to try asking. Connecting folders, GitHub, and Slack is limited to the account that runs the server.'],
+  ['Which tools does it connect to?', 'Local folders, GitHub, and Slack today. Google Drive and Notion are next.'],
+];
 
 const LEGAL = {
-  privacy: ['Privacy', 'This prototype keeps everything in the browser tab you have open. Signing out clears the demo back to its sample company. The people, files, and decisions are fictional. A card stays inside Index. It is not an email and it is not a Slack message.'],
-  terms: ['Terms', 'Index in this build is a clickable demo. Answers are written ahead of time for a handful of questions about a fictional browser team. Asking anything else lets you send a card with no draft, which the recipient has to fill in.'],
-  security: ['Security', 'There is no account server and no file is uploaded. Allow and block only change what this page will show. Close the tab and the session is gone.'],
+  privacy: ['Privacy', [
+    ['What Index stores', 'Your name, email, and a hashed password. The questions you ask, the answers people confirm, and the cards you send. Files you upload, and a search index of the folders, repos, and Slack channels you connect.'],
+    ['Where it is stored', 'On the computer that runs the Index server, in its data folder. The website only serves the page. Nothing is kept in a separate cloud database.'],
+    ['Who it is shared with', 'To draft an answer, Index sends your question and the matching passages to Anthropic’s Claude API. Cards go to Slack as direct messages to the person you pick. GitHub is only read from. We do not sell data or use ad trackers.'],
+    ['The guest demo', 'Everything in the guest demo is made up and stays in your browser tab.'],
+    ['Deleting your data', 'Remove a folder, repo, or Slack in Settings and Index stops reading it. To delete your account, ask the person running the prototype. Resetting the demo deletes every account made on it.'],
+  ]],
+  terms: ['Terms', [
+    ['A prototype', 'Index is an early prototype for testing an idea. It may change, break, or be reset at any time, and accounts may be deleted without notice.'],
+    ['Answers can be wrong', 'Answers are drafted by AI from your files and may be incomplete or out of date. Check the source before you act on one.'],
+    ['What you add', 'Only connect or upload things you are allowed to share. Do not add passwords, financial details, or personal data about others.'],
+    ['Using Slack', 'Only send cards to people who would expect a question from you. Each card says who asked.'],
+    ['No warranty', 'Index is provided as is, with no guarantees of uptime, accuracy, or fitness for any purpose.'],
+  ]],
+  security: ['Security', [
+    ['Sign-in', 'Passwords are hashed with scrypt and never stored as text. Sessions use a signed, HttpOnly cookie. Repeated failed sign-ins are slowed down.'],
+    ['Accounts are separate', 'Each account has its own data. New accounts cannot read folders on the server’s disk, and they never see its GitHub or Slack tokens.'],
+    ['Requests', 'Index only accepts requests from its own page. On the public link, traffic is encrypted with HTTPS.'],
+    ['Keys and tokens', 'API keys and Slack and GitHub tokens stay on the server. They are never sent to the browser.'],
+    ['Limits', 'This is a prototype. It has not had a security audit, so do not use it for sensitive information.'],
+  ]],
 };
 
 let SOURCES, STREAMS, FILES, OVERLAPS, ASKS, clock;
@@ -826,7 +869,7 @@ function renderLogin() {
   const slackMsg = () => `<div class="lp-msg">
       <span class="lp-av"><img src="icons/logo.svg" alt=""></span>
       <div><b>Index</b><span class="app">APP</span>
-        <p><b>Asked on behalf of Felicia.</b><br>Help fill in missing context, which will be saved for the whole team.</p>
+        <p><b>Asked on behalf of Jordan.</b><br>Help fill in missing context, which will be saved for the whole team.</p>
         <p><b>How long before a card reminder is sent?</b></p>
         <p class="lp-quote">48 hours. The cards spec says 48, and the Nov 12 design review left Marcus's 24-hour idea open.</p>
         <p class="lp-ctx">Evidence: cards-spec.txt · Design review, Nov 12</p>
@@ -835,7 +878,7 @@ function renderLogin() {
   // The real app's header and ask bar, drawn with the app's own classes.
   const appHead = q => `<div class="mock-head">
       <div class="bar-top"><span class="brand"><img src="icons/logo.svg" alt="">Index</span>
-        <span class="bar-tools"><span class="mode"><span>Demo</span><span class="on">My account</span></span><span class="btn">Cards</span><span class="btn">Settings</span><span class="you">You</span></span></div>
+        <span class="bar-tools"><span class="mode"><span>Demo</span><span class="on">My account</span></span><span class="btn">Cards</span><span class="btn">Settings</span><span class="you"><span class="initial">J</span>Jordan</span></span></div>
       <div class="ask"><span class="fake-input">${q}</span><span class="btn solid">Ask</span></div>
     </div>`;
   return `<div class="lp">
@@ -847,6 +890,7 @@ function renderLogin() {
           <a href="#sources">Connectors</a>
           <a href="#how">How it works</a>
           <a href="#security">Security</a>
+          <a href="#faq">FAQ</a>
         </div>
         <div class="lp-right">
           <a class="plain" href="#signin">Sign in</a>
@@ -869,9 +913,9 @@ function renderLogin() {
             <div class="mock">
               ${appHead('How long before a card reminder is sent?')}
               <div class="wrap">
-                <p class="muted">Asked of index-team, felicia-yan/index-prototype, Slack (Acme)</p>
+                <p class="muted">Asked of index-team, acme/index-app, Slack (Acme)</p>
                 <h1>How long before a card reminder is sent?</h1>
-                <p class="gap">The cards spec says 48 hours. In the Nov 12 design review, Marcus wanted 24, and it was left for Felicia to decide.</p>
+                <p class="gap">The cards spec says 48 hours. In the Nov 12 design review, Marcus wanted 24, and it was left for Jordan to decide.</p>
                 <p>Priya Shah would likely know.</p>
                 <blockquote class="draft">48 hours, for now. The 24-hour reminder Marcus suggested was not decided.</blockquote>
                 <div class="clips"><span>Cards spec</span><span>Design review, Nov 12</span></div>
@@ -938,7 +982,7 @@ function renderLogin() {
           </div>
           <div class="lp-panel" aria-hidden="true">
             <div class="lp-card mock">
-              <p class="muted">Asked of index-team, felicia-yan/index-prototype</p>
+              <p class="muted">Asked of index-team, acme/index-app</p>
               <h1>Is Google Drive in v1?</h1>
               <blockquote class="draft">No. Google Drive was cut from v1 on Nov 4 and moves to v1.1, after the beta. GitHub and Slack ship first.</blockquote>
               <div class="clips"><span>Weekly sync, Nov 4</span><span>Index PRD: v1 (out of date)</span></div>
@@ -987,6 +1031,13 @@ function renderLogin() {
       </div>
     </section>
 
+    <section class="lp-sec" id="faq">
+      <div class="lp-in">
+        <h2 class="lp-faq-h">Questions</h2>
+        ${faqHTML()}
+      </div>
+    </section>
+
     <section class="lp-sec" id="signin">
       <div class="lp-in">
         <div class="lp-choice">
@@ -1018,7 +1069,7 @@ function renderLogin() {
           <a class="lp-logo" href="#top"><img src="icons/logo.svg" alt=""> Index</a>
           <p>The agentic, self-growing knowledge base for product teams.</p>
         </div>
-        <div><h4>Product</h4><nav aria-label="Product"><a href="#features">Features</a><a href="#sources">Connectors</a><a href="#how">How it works</a><a href="#signin">Sign in</a></nav></div>
+        <div><h4>Product</h4><nav aria-label="Product"><a href="#features">Features</a><a href="#sources">Connectors</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#signin">Sign in</a></nav></div>
         <div><h4>Legal</h4><nav aria-label="Legal"><a href="#privacy" data-act="legal" data-arg="privacy">Privacy</a><a href="#terms" data-act="legal" data-arg="terms">Terms</a><a href="#security-page" data-act="legal" data-arg="security">Security</a></nav></div>
         <p class="lp-copy">Index, Inc. © 2026</p>
       </div>
@@ -1578,26 +1629,26 @@ function renderGuestAsk(hits) {
   </div>`;
 }
 
+function faqHTML() {
+  return `<div class="faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+}
+
 function renderHelp() {
-  const [title, body] = HELP[state.helpId] || HELP.asking;
   return `<div class="wrap">
     <p><button class="text" type="button" data-act="home">Back to home</button></p>
     <h1>Help</h1>
-    <div class="actions" role="group" aria-label="Help topics">
-      ${Object.entries(HELP).map(([id, [label]]) => `<button class="btn${id === state.helpId ? ' solid' : ''}" type="button" data-act="help" data-arg="${id}" aria-pressed="${id === state.helpId}">${label}</button>`).join('')}
-    </div>
-    <h2>${esc(title)}</h2>
-    <p>${esc(body)}</p>
+    ${faqHTML()}
     ${footer()}
   </div>`;
 }
 
 function renderLegal() {
-  const [title, body] = LEGAL[state.legalId] || LEGAL.privacy;
-  return `<div class="wrap">
-    <p><button class="text" type="button" data-act="home">Back to home</button></p>
+  const [title, parts] = LEGAL[state.legalId] || LEGAL.privacy;
+  return `<div class="wrap legal">
+    <p><button class="text" type="button" data-act="home">${state.authed ? 'Back to home' : 'Back'}</button></p>
     <h1>${esc(title)}</h1>
-    <p>${esc(body)}</p>
+    <p class="muted">Last updated Nov 30, 2026.</p>
+    ${parts.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
     ${footer()}
   </div>`;
 }
@@ -1652,7 +1703,11 @@ function render() {
   if (q && document.activeElement !== q) q.value = state.q || '';
   if (q) q.setAttribute('aria-invalid', state.askError ? 'true' : 'false');
   const you = document.querySelector('header .you');
-  if (you) you.textContent = realMode() && state.live.account ? (state.live.account.name || state.live.account.email || 'You').split(' ')[0] : 'You';
+  if (you) {
+    const nm = realMode() && state.live.account ? (state.live.account.name || state.live.account.email || 'You').split(' ')[0] : 'Guest';
+    you.classList.toggle('guest', nm === 'Guest');
+    you.innerHTML = `<span class="initial" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>${esc(nm)}`;
+  }
   const toggle = $('mode-toggle');
   toggle.hidden = !state.live;
   toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.arg === 'real') === realMode())));
@@ -1673,9 +1728,21 @@ function render() {
     pop.style.right = `${Math.max(12, p.right - b.right)}px`;
   }
   document.title = state.view === 'login' ? 'Index · Cross-team knowledge that stays up-to-date' : 'Index';
+  tintInitials();
   const problems = audit();
   window.__auditErrors = problems;
   if (problems.length) console.error('Index audit', problems);
+}
+
+// Each person gets their own circle color, picked from their name so it stays the same everywhere.
+const AV_COLORS = ['#2a35c9', '#1f6b3e', '#a3271d', '#7a3ea8', '#b4610b', '#0e7490', '#be185d', '#4d5b16'];
+function tintInitials() {
+  document.querySelectorAll('.initial').forEach(el => {
+    if (el.closest('.you.guest')) { el.style.background = ''; return; }
+    const name = ((el.nextSibling && el.nextSibling.textContent) || el.textContent).trim().replace(/ asked$/, '') || el.textContent;
+    let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    el.style.background = AV_COLORS[h % AV_COLORS.length];
+  });
 }
 
 function toast(message) {
@@ -2671,7 +2738,7 @@ function sourcesPanelHTML() {
   }).join('');
   return `<section id="sources-panel" class="srcpanel" aria-labelledby="sources-h">
     <div class="srcpanel-head">
-      <h2 id="sources-h">Sources</h2>
+      <h2 id="sources-h">Your connected sources</h2>
       <p class="muted">${folders.length} folder${folders.length === 1 ? '' : 's'} · ${total} files${live && liveRepos().length ? ` · ${liveRepos().length} repo${liveRepos().length === 1 ? '' : 's'}` : ''}${live ? ` · ${state.live.drafting ? 'Claude drafts answers' : 'no API key, passages only'}` : ' · sample company'}</p>
     </div>
     <div class="srcpanel-body">
@@ -2681,10 +2748,6 @@ function sourcesPanelHTML() {
         ${add}
         ${live ? githubBlockHTML() + slackBlockHTML() : ''}
       </div>
-      ${live ? `<div class="connectors">
-        <h3>Connectors</h3>
-        <ul class="conns">${tiles}</ul>
-      </div>` : ''}
     </div>
   </section>`;
 }
@@ -2713,20 +2776,31 @@ function githubBlockHTML() {
       ${gh.repos.length ? '<button class="text" type="button" data-act="live-repo-sync">Sync now</button>' : ''}</p>`;
 }
 
+function emptySourcesHTML() {
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  const icons = [
+    svg('M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z'),
+    `<img src="${iconURL('github')}" alt="">`,
+    `<img src="${iconURL('slack')}" alt="">`,
+    svg('M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6'),
+    svg('M4 5h16v11H9l-5 4z M8 9h8 M8 12.5h5'),
+  ];
+  return `<section class="empty-real">
+    <div class="es-arc" aria-hidden="true">${icons.map(i => `<span>${i}</span>`).join('')}</div>
+    <button class="btn solid es-go" type="button" data-act="settings">Connect knowledge sources <span aria-hidden="true">→</span></button>
+  </section>`;
+}
+
 function renderRealHome() {
-  const has = liveFolders().length || liveRepos().length || liveSlack().connected;
+  const has = liveFolders().length || liveRepos().length || liveSlack().passages;
   return `<div class="wrap">
-    ${has ? liveHomeHTML() : `${inboxHTML()}${overlapsHTML()}${streamsHTML()}<section class="empty-real">
-      <h2>Connect your first source</h2>
-      <p class="muted">Add a folder on this machine, a GitHub repo, or Slack. Then ask what another team decided.</p>
-      <p><button class="btn solid" type="button" data-act="settings">Open Settings</button></p>
-    </section>`}
+    ${has ? liveHomeHTML() : `${emptySourcesHTML()}${inboxHTML()}${overlapsHTML()}${streamsHTML()}`}
     ${footer()}
   </div>`;
 }
 
 function liveHomeHTML() {
-  if (!liveOn()) return '<p class="muted">All your sources are blocked in Settings. Allow one to ask questions.</p>';
+  if (!liveOn()) return `${inboxHTML()}${overlapsHTML()}<section class="empty-real"><h2>Every source is turned off</h2><p class="muted">Turn one back on in Settings to ask questions.</p><p style="margin:14px 0 0"><button class="btn solid" type="button" data-act="settings">Open Settings</button></p></section>${streamsHTML()}`;
   const known = state.liveKnown.slice(0, 8);
   const waiting = state.liveCards.filter(c => c.status === 'waiting' || c.status === 'queued');
   return `${inboxHTML()}${overlapsHTML()}${waiting.length ? `<section id="slack-waiting"><h2>Waiting on Slack</h2>${waiting.map(c => `<div class="line"><span class="grow"><strong>${esc(c.question)}</strong><span class="clip">${c.status === 'queued' ? `For ${esc(c.toName)}, goes out ${esc(when(c.sendAfter))}` : `With ${esc(c.toName)}, sent ${esc(timeAgo(c.sentAt || c.at))}`}</span></span></div>`).join('')}</section>` : ''}<section id="folder">

@@ -466,7 +466,8 @@ const server = createServer(async (req, res) => {
     console.error(err);
     const message = err instanceof Anthropic.AuthenticationError ? 'The Anthropic API key was rejected.'
       : err instanceof Anthropic.RateLimitError ? 'Claude is rate limited. Try again in a moment.'
-      : err instanceof Anthropic.APIError ? `Claude returned an error (${err.status ?? 'network'}).`
+      : err instanceof Anthropic.APIError && /usage limits/i.test(err.error?.error?.message || '') ? `Your Anthropic account hit its spending limit. ${(err.error.error.message.match(/You will regain access.*$/) || ['Raise it in the Anthropic Console under Limits.'])[0]}`
+      : err instanceof Anthropic.APIError ? `Claude returned an error (${err.status ?? 'network'})${err.error?.error?.message ? `: ${err.error.error.message}` : '.'}`
       : err.message || 'Something went wrong.';
     send(res, 500, { error: message });
   }
