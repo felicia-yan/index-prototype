@@ -1,0 +1,28 @@
+INDEX DEMO SCRIPT (about 90 seconds)
+
+[Landing page]
+PMs find out what other teams decided too late. It's buried in a spec, a Slack thread, or someone's head. Index keeps that knowledge current.
+
+[Sign in, setup popup]
+I'm signed in as Carolyn, a designer. First I connect where my team already writes things: a folder of docs, our GitHub repo, and Slack. That's the whole setup.
+
+[Needs you]
+Teammates ask me questions too. Index already drafted an answer from my files, so I just confirm it. Now it's the team's answer, not just mine.
+
+[Overlaps and out-of-date flag]
+Index also spots where plans collide. My reminder timing conflicts with Itai's metric. And it flags docs that fell behind, like this one.
+
+[Ask: How long before a card reminder is sent?]
+Now I need an answer. The files disagree, so instead of guessing or starting a meeting, Index suggests the person who'd know. That's Felicia.
+
+[Send card on Slack]
+One click sends her a single question on Slack, with the evidence attached.
+
+[Slack, reply as Felicia]
+She answers in her own words, right where she already works.
+
+[Back in Index, ask again]
+Next time anyone asks, Index already knows. No second ping, no lost context.
+
+[Close]
+Index: cross-team knowledge that stays up to date, so you're never out of the loop.
