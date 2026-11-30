@@ -2914,7 +2914,7 @@ function overlapsHTML() {
       <p class="from" style="font-size:14px">${o.people.map(n => `<span class="initial">${esc(n[0])}</span> ${esc(n)}`).join(' &nbsp; ')}</p>
       ${homeClips(o.id, o.cites)}
       <div class="actions">
-        <button class="btn solid" type="button" data-act="live-overlap-ask" data-arg="${o.id}">Ask ${esc(o.ask.to.split(' ')[0])} about it</button>
+        <button class="btn solid" type="button" data-act="live-overlap-ask" data-arg="${o.id}">Ask Index</button>
         <button class="btn" type="button" data-act="live-overlap-dismiss" data-arg="${o.id}" aria-label="Dismiss ${esc(o.title)}">Dismiss</button>
       </div>
     </div>`).join('') || '<p class="muted">No open overlaps.</p>'}

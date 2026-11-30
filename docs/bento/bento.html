@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Index Bento</title>
+<link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,480;6..72,560&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --field: #f5f6f8; --ink: #17181b; --sheet: #fff; --line: #d8dbe1;
+    --brand: #2a35c9; --tab: #a3271d; --muted: #555a64; --known: #1f6b3e;
+    --sans: Figtree, sans-serif; --serif: Newsreader, Georgia, serif;
+    --display: "Radio Canada Big", Figtree, sans-serif;
+    --drop: 0 34px 60px -22px rgba(18,26,74,.42), 0 10px 22px -10px rgba(18,26,74,.25);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1920px; height: 1080px; background: #fff; font-family: var(--sans); color: var(--ink); position: relative; overflow: hidden; }
+  .tile { position: absolute; border-radius: 30px; overflow: hidden; isolation: isolate; }
+  /* grain over the gradient, under the content */
+  .tile > * { z-index: 1; }
+  .tile h2 { position: absolute; margin: 0; font-family: var(--display); font-size: 42px; line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; z-index: 3; color: #121633; }
+  .tile p.sub { position: absolute; margin: 0; font-family: var(--display); font-size: 21px; color: #3f4566; line-height: 1.35; z-index: 3; }
+
+  /* geometry + soft blurred gradients */
+  #overlap { left: 72px;  top: 72px;  width: 576px;  height: 540px; background: #e7eeff; }
+  #repair  { left: 676px; top: 72px;  width: 1172px; height: 320px; background: #cfdcff; }
+  #sync    { left: 72px;  top: 640px; width: 576px;  height: 368px; background: #e5ecfd; }
+  #teams   { left: 676px; top: 640px; width: 572px;  height: 368px; background: #dbe4fb; }
+  #privacy { left: 1276px; top: 420px; width: 572px; height: 588px; background: #eceff6; }
+  #logo    { position: absolute; left: 676px; top: 392px; width: 572px; height: 248px; display: flex; align-items: center; justify-content: center; gap: 22px; }
+  #logo .mark { width: 92px; height: 92px; border-radius: 22px; background: var(--brand); display: grid; place-items: center; }
+  #logo .mark img { width: 50px; filter: invert(1); }
+  #logo span { font-size: 76px; font-weight: 700; color: var(--brand); letter-spacing: -0.03em; }
+
+  /* product pieces (the app's own look: square, Figtree, ink) */
+  .sheet { background: var(--sheet); border: 1px solid var(--line); box-shadow: var(--drop); }
+  .sheet.ink { border-color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; border: 1px solid var(--ink); background: #fff; padding: 0 14px; height: 40px; font-size: 16px; white-space: nowrap; }
+  .btn.solid { background: var(--ink); color: #fff; }
+  .face { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+  .faces { display: flex; }
+  .faces .face + .face { margin-left: -10px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .flag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--tab); padding: 3px 9px; }
+  .draft { font-family: var(--serif); font-weight: 480; line-height: 1.28; }
+  .abs { position: absolute; }
+
+  /* 1. overlaps */
+  #overlap h2 { left: 44px; top: 42px; }
+  #overlap .ws { position: absolute; padding: 14px 18px; width: 270px; }
+  #overlap .ws strong { display: block; font-size: 18px; margin: 4px 0 10px; white-space: nowrap; }
+  #overlap .ws .face { width: 30px; height: 30px; }
+  #overlap .ws.a { left: 44px; top: 168px; transform: rotate(-3deg); }
+  #overlap .ws.b { left: 350px; top: 150px; transform: rotate(4deg); }
+  #overlap .clash { position: absolute; left: 318px; top: 212px; width: 30px; height: 30px; background: var(--tab); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 17px; z-index: 2; box-shadow: var(--drop); }
+  #overlap .card { position: absolute; left: 64px; top: 320px; width: 600px; padding: 24px 24px 22px; transform: rotate(-2deg); z-index: 2; }
+  #overlap .card .tabflag { position: absolute; top: -1px; right: 80px; background: var(--tab); color: #fff; padding: 5px 10px 7px; font-size: 13.5px; font-weight: 700; }
+  #overlap .card strong { display: block; font-size: 21px; line-height: 1.25; max-width: 19em; }
+  #overlap .card p { margin: 8px 0 16px; color: var(--muted); font-size: 16px; line-height: 1.42; max-width: 30em; }
+  #overlap .card .row { display: flex; gap: 10px; }
+
+  /* 2. self-repairing */
+  #repair h2 { left: 48px; top: 44px; }
+  #repair p.sub { left: 48px; top: 150px; width: 330px; }
+  #repair .old, #repair .new { position: absolute; padding: 22px 24px; }
+  #repair .old { left: 430px; top: 96px; width: 340px; transform: rotate(-5deg); }
+  #repair .new { left: 770px; top: 70px; width: 440px; padding-right: 70px; transform: rotate(2deg); z-index: 2; }
+  #repair .doc-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #repair .doc-h b { font-size: 17px; }
+  #repair .old .draft { font-size: 21px; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--tab); text-decoration-thickness: 2px; }
+  #repair .new .draft { font-size: 24px; }
+  #repair .meta { margin-top: 14px; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  #repair .meta .face { width: 24px; height: 24px; border: 0; }
+  #repair .ok { color: var(--known); font-weight: 700; }
+
+  /* 3. sync */
+  #sync h2 { right: 44px; bottom: 40px; text-align: right; }
+  #sync .conns { position: absolute; left: -14px; top: 26px; width: 640px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; transform: rotate(-6deg); transform-origin: 50% 50%; }
+  #sync .conn { padding: 14px 14px; display: flex; align-items: center; gap: 12px; }
+  #sync .conn:nth-child(2) { transform: translateY(14px); }
+  #sync .conn:nth-child(5) { transform: translateY(14px); }
+  #sync .ic { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+  #sync .ic img, #sync .ic svg { width: 22px; height: 22px; }
+  #sync .conn b { font-size: 16px; white-space: nowrap; font-weight: 600; }
+  #sync .conn small { display: block; font-size: 13px; color: var(--known); font-weight: 600; margin-top: 1px; }
+
+  /* 4. teams */
+  #teams h2 { left: 44px; top: 40px; }
+  #teams .near { position: absolute; left: 70px; top: 168px; width: 560px; padding: 22px 24px; transform: rotate(-3deg); }
+  #teams .near .top { display: flex; justify-content: space-between; align-items: center; padding-right: 50px; }
+  #teams .near strong { font-size: 21px; }
+  #teams .near p { margin: 8px 0 16px; font-size: 16px; color: var(--muted); line-height: 1.4; }
+  #teams .near .bot { display: flex; gap: 18px; align-items: center; }
+  #teams .near .chip { font-size: 14px; color: var(--brand); font-weight: 600; }
+
+  /* 5. privacy */
+  #privacy h2 { left: 44px; bottom: 40px; }
+  #privacy .panel { position: absolute; left: 64px; top: -20px; width: 560px; padding: 44px 24px 8px; transform: rotate(3deg); transform-origin: 0 0; }
+  #privacy .panel .hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; padding-right: 60px; }
+  #privacy .panel .hd b { font-size: 19px; }
+  #privacy .src { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; padding: 13px 60px 13px 0; border-top: 1px solid var(--line); }
+  #privacy .src .ic { width: 36px; height: 36px; border: 1px solid var(--line); display: grid; place-items: center; }
+  #privacy .src .ic img, #privacy .src .ic svg { width: 18px; height: 18px; }
+  #privacy .src strong { display: block; font-size: 16px; }
+  #privacy .src span.m { display: block; font-size: 13.5px; color: var(--muted); }
+  #privacy .src.offrow .ic { opacity: .4; }
+  #privacy .src.offrow strong { color: var(--muted); }
+  .tog { width: 46px; height: 26px; background: var(--ink); position: relative; }
+  .tog::after { content: ''; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; background: #fff; }
+  .tog.off { background: var(--line); }
+  .tog.off::after { right: auto; left: 3px; }
+  #privacy .lock { margin: 6px 0 0; padding: 12px 0 10px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1. Overlaps -->
+<section class="tile" id="overlap">
+  <h2>Automatically detect<br>overlaps</h2>
+    <div class="ws a sheet">
+      <span class="eyebrow">Workstream</span>
+      <strong>Update permissions</strong>
+      <div class="faces"><img class="face" src="../../people/alice.jpg"><img class="face" src="../../people/david.jpg"><img class="face" src="../../people/priya.jpg"></div>
+    </div>
+    <div class="clash">!</div>
+    <div class="ws b sheet">
+      <span class="eyebrow">Workstream</span>
+      <strong>Run growth experiment</strong>
+      <div class="faces"><img class="face" src="../../people/jen.jpg"><img class="face" src="../../people/leo.jpg"><img class="face" src="../../people/nora.jpg"></div>
+    </div>
+  <div class="card sheet ink">
+    <span class="tabflag">Overlap</span>
+    <strong>New API roles may break the onboarding checklist</strong>
+    <p>Permissions ends per-key scopes on Nov 18. The checklist still creates a key with the sources:write scope.</p>
+    <div class="row"><span class="btn solid">Ask David about the checklist</span><span class="btn">Dismiss</span></div>
+  </div>
+</section>
+
+<!-- 2. Self-repairing -->
+<section class="tile" id="repair">
+  <h2>Self-repairing<br>knowledge</h2>
+  <p class="sub">When a doc falls behind, Index drafts the fix and the owner confirms it.</p>
+  <div class="old sheet">
+    <div class="doc-h"><b>RFC-041</b><span class="flag">Out of date</span></div>
+    <div class="draft">Status: Proposed. A decision is pending the architecture review.</div>
+  </div>
+    <div class="new sheet ink">
+    <div class="doc-h"><b>RFC-041</b><span class="ok">✓ Repaired</span></div>
+    <div class="draft">Status: Accepted on Oct 23. Roles are enforced at the API gateway with a 60-second cache.</div>
+    <div class="meta"><img class="face" src="../../people/david.jpg"> Confirmed by David Chen</div>
+  </div>
+</section>
+
+<div id="logo"><div class="mark"><img src="../../icons/logo.svg" alt=""></div><span>Index</span></div>
+
+<!-- 3. Sync -->
+<section class="tile" id="sync">
+  <div class="conns">
+    <div class="conn sheet"><span class="ic"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/slack.svg"></span><span><b>Slack</b><small>Synced</small></span></div>
+    <div class="conn sheet"><span class="ic"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/github.svg"></span><span><b>GitHub</b><small>Synced</small></span></div>
+    <div class="conn sheet"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="#17181b" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><b>Local folders</b><small>Synced</small></span></div>
+    <div class="conn sheet"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" fill="none" stroke="#17181b" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><b>Specs &amp; PRDs</b><small>Synced</small></span></div>
+    <div class="conn sheet"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z M8 9h8 M8 12.5h5" fill="none" stroke="#17181b" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><b>Meeting notes</b><small>Synced</small></span></div>
+    <div class="conn sheet"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14" fill="none" stroke="#17181b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>RFCs &amp; ADRs</b><small>Synced</small></span></div>
+  </div>
+  <h2>Sync across<br>your tool stack</h2>
+</section>
+
+<!-- 4. Discover teams -->
+<section class="tile" id="teams">
+  <h2>Discover related<br>teams</h2>
+  <div class="near sheet ink">
+    <div class="top"><span class="eyebrow">Nearby workstream</span><div class="faces"><img class="face" src="../../people/rae.jpg"><img class="face" src="../../people/tom.jpg"></div></div>
+    <div style="margin-top:8px"><strong>Enterprise SSO</strong></div>
+    <p>Touches the same four API roles as Update permissions.</p>
+    <div class="bot"><span class="btn">Watch Enterprise SSO</span><span class="chip">Rae Singh · Tom Reyes</span></div>
+  </div>
+</section>
+
+<!-- 5. Privacy -->
+<section class="tile" id="privacy">
+  <div class="panel sheet">
+    <div class="hd"><b>Sources</b><span class="eyebrow">You choose</span></div>
+    <div class="src"><span class="ic"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/slack.svg"></span><span><strong>Slack</strong><span class="m">Only #platform-api, #growth</span></span><span class="tog"></span></div>
+    <div class="src"><span class="ic"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/github.svg"></span><span><strong>GitHub</strong><span class="m">acme/platform</span></span><span class="tog"></span></div>
+    <div class="src"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="#17181b" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><strong>Local folders</strong><span class="m">~/Documents/Specs</span></span><span class="tog"></span></div>
+    <div class="src offrow"><span class="ic"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/googledrive.svg"></span><span><strong>Google Drive</strong><span class="m">Off</span></span><span class="tog off"></span></div>
+    <div class="lock"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#555a64" stroke-width="1.8"/></svg>Runs on your laptop or your team’s server</div>
+  </div>
+  <h2>Privacy-first</h2>
+</section>
+
+</body>
+</html>

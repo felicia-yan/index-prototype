@@ -1,28 +1,34 @@
-INDEX DEMO SCRIPT (about 90 seconds)
+INDEX DEMO SCRIPT
 
-[Landing page]
-PMs find out what other teams decided too late. It's buried in a spec, a Slack thread, or someone's head. Index keeps that knowledge current.
+[Opening]
+I'll demo Index as the team building Index ourselves!
 
 [Sign in, setup popup]
-I'm signed in as Carolyn, a designer. First I connect where my team already writes things: a folder of docs, our GitHub repo, and Slack. That's the whole setup.
+I'm signed in as Carolyn. First, I'll connect the places where my team's knowledge already lives: local files, our GitHub, and the CS 177 Slack.
+
+[Workstreams]
+Right away, Index surfaces related workstreams. I can watch the ones relevant to me and keep tabs on what other teams are building.
 
 [Needs you]
-Teammates ask me questions too. Index already drafted an answer from my files, so I just confirm it. Now it's the team's answer, not just mine.
+But staying in the loop goes both ways.
+Here, I can see questions other teammates have about my work. I can confirm it, fix it, or forward it to someone else who would have the answer.
 
 [Overlaps and out-of-date flag]
-Index also spots where plans collide. My reminder timing conflicts with Itai's metric. And it flags docs that fell behind, like this one.
+Index also catches potential conflicts early.
+For example, our team is planning a card reminder feature. I proposed sending reminders after 24 hours, but Itai's beta metrics still count 48 hours as on time.
+Index surfaces the overlap, shows exactly where the information came from, and flags potentially outdated docs so I know what to trust.
 
-[Ask: How long before a card reminder is sent?]
-Now I need an answer. The files disagree, so instead of guessing or starting a meeting, Index suggests the person who'd know. That's Felicia.
+[Ask: How long before a card reminder is sent? Type it, or choose "Ask Index" on the overlap]
+So, what's the right answer?
+I can ask Index directly, in natural language, and get an answer based on the team's connected knowledge, a feature powered by Claude.
+But when the information is incomplete or conflicting, it helps me find the person who actually knows, drafting an initial answer with the context it already has. Here, that's Felicia, who's making the call on reminder timing.
 
 [Send card on Slack]
-One click sends her a single question on Slack, with the evidence attached.
+I can send Felicia the question directly in Slack, along with the relevant documents, so she has all the context she needs to respond.
 
-[Slack, reply as Felicia]
-She answers in her own words, right where she already works.
+[Slack, reply as Felicia: "24 hours. Itai will update the metric."]
+Felicia can answer right where she already works. And as soon as she responds, Index captures that knowledge and makes it available across the team.
 
 [Back in Index, ask again]
-Next time anyone asks, Index already knows. No second ping, no lost context.
-
-[Close]
-Index: cross-team knowledge that stays up to date, so you're never out of the loop.
+No more conflicting plans or duplicated work. No repeated conversations. No digging through Slack history.
+Just teams that stay in sync, stay in the loop, and build with confidence.
