@@ -4,22 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Index</title>
-<meta name="description" content="Index asks the person who knows, on a card they can confirm, correct, or pass on.">
+<meta name="description" content="Cross-team knowledge that stays up-to-date, so you’re never out of the loop.">
 <link rel="icon" href="icons/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Newsreader:opsz,wght@6..72,480;6..72,560&display=swap" rel="stylesheet">
 <style>
   :root {
-    --field: #e6e9ef;
-    --ink: #16181d;
-    --sheet: #fbfcfe;
-    --line: #d3d8e2;
-    --brand: #232fd3;
-    --tab: #9f1d16;
-    --muted: #3e4a56;
-    --known: #0f6b3c;
-    --shadow: 6px 7px 0 #16181d;
+    color-scheme: light;
+    --field: #f5f6f8;
+    --ink: #17181b;
+    --sheet: #ffffff;
+    --line: #d8dbe1;
+    --brand: #2a35c9;
+    --tab: #a3271d;
+    --danger: #a3271d;
+    --muted: #555a64;
+    --known: #1f6b3e;
+    --shadow: 6px 7px 0 #17181b;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .31 0 0 0 0 .34 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     --sans: Figtree, "Avenir Next", "Segoe UI", sans-serif;
     --serif: Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
   }
@@ -37,7 +40,7 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   :focus { outline: none; }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-  ::selection { background: #d9dcf7; }
+  ::selection { background: rgba(42,53,201,.16); }
   img { max-width: 100%; }
   .skip {
     position: absolute; left: 8px; top: -48px; background: var(--sheet);
@@ -67,6 +70,22 @@
   .brand img { height: 22px; width: auto; }
   .text { font-weight: 600; font-size: 15px; color: var(--brand); }
   .you { font-size: 14px; color: var(--muted); }
+  .mode { display: inline-flex; border: 1px solid var(--line); }
+  .mode button { background: none; border: 0; padding: 0 12px; min-height: 38px; font-size: 14px; color: var(--muted); }
+  .mode button[aria-pressed="true"] { background: var(--ink); color: var(--field); font-weight: 600; }
+  .mode button { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .you { display: none; }
+    .bar-top { align-items: flex-start; }
+    .bar-tools { gap: 6px; flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+    .bar-tools .btn { padding: 6px 9px; min-height: 36px; white-space: nowrap; }
+    .mode { order: 9; }
+    .mode button { padding: 0 8px; min-height: 36px; font-size: 13px; }
+    .brand { font-size: 16px; }
+  }
+  .modenote { font-size: 14px; color: var(--muted); border: 1px solid var(--line); background: var(--sheet); padding: 10px 14px; }
+  .empty-real { border: 1px dashed var(--line); padding: 22px 20px; margin-top: 18px; }
+  .empty-real h2 { margin-top: 0; }
   .ask { gap: 8px; }
   .ask input, .stack input, .stack textarea, .stack select {
     width: 100%;
@@ -82,7 +101,7 @@
     display: flex; align-items: center; gap: 8px; width: fit-content;
   }
   .ask input { height: 46px; flex: 1; min-width: 0; width: auto; }
-  #ask-error, .problem { color: var(--tab); font-size: 14.5px; margin: 8px 0 0; }
+  #ask-error, .problem { color: var(--danger); font-size: 14.5px; margin: 8px 0 0; }
   #bell-pop {
     position: absolute; right: 22px; top: 100%;
     width: min(380px, calc(100vw - 24px));
@@ -192,7 +211,7 @@
   .sso .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .scrim {
     position: fixed; inset: 0; z-index: 10;
-    background: rgba(22, 24, 29, .45);
+    background: rgba(20, 22, 27, .45);
     display: flex; justify-content: center; align-items: flex-start;
     padding: 40px 16px; overflow: auto;
   }
@@ -211,7 +230,7 @@
   }
   body.modal { overflow: hidden; }
   @media (max-width: 800px) {
-    .card.open { box-shadow: 4px 4px 0 #16181d; }
+    .card.open { box-shadow: 4px 4px 0 #17181b; }
     .src { grid-template-columns: 1fr; }
     .login { display: flex; flex-direction: column; }
     .login-side { order: -1; border-left: 0; border-bottom: 1px solid var(--line); padding: 28px 20px; }
@@ -221,6 +240,264 @@
     .wrap { padding: 22px 14px 64px; }
     h1 { font-size: 1.55rem; }
     .draft { font-size: 1.28rem; }
+  }
+
+
+  /* ---------- Sources panel (home) ---------- */
+  .srcpanel { background: var(--sheet); border: 1px solid var(--line); padding: 20px 20px 22px; margin: 8px 0 12px; }
+  .srcpanel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+  .srcpanel-head h2 { margin: 0; }
+  .srcpanel-head p { margin: 0; font-size: 14px; }
+  .srcpanel-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(150px, 1fr); gap: 24px; margin-top: 18px; }
+  .folders { min-width: 0; }
+  .folders h3 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .folders h3.gh-h { display: flex; align-items: center; gap: 7px; margin-top: 22px; }
+  .gh-h img { width: 14px; height: 14px; opacity: .7; }
+  .tabs { display: flex; border-bottom: 1px solid var(--lp-line, var(--line)); margin: 0 0 14px; }
+  .tabs button { background: none; border: 0; padding: 0 0 10px; margin-right: 22px; font-size: 18px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .initial { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .setup .srcpanel { margin-top: 22px; }
+  .srcpanel.team .flist li { gap: 12px; }
+  .srcpanel.team .addf input:first-of-type { flex: 2; }
+  .setup-finish { margin-top: 28px; max-width: 420px; }
+  details.tok { flex-basis: 100%; font-size: 13.5px; color: var(--muted); }
+  details.tok summary { cursor: pointer; }
+  details.tok label { display: block; margin: 8px 0 4px; }
+  details.tok input { width: 100%; background: #fff; border: 1px solid var(--line); padding: 8px 10px; }
+  .slackcard { border: 1px solid var(--line); background: var(--sheet); padding: 16px 18px; margin: 16px 0 4px; max-width: 640px; }
+  .slackcard h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+  .slackcard h3 img { width: 16px; height: 16px; }
+  .slackcard.noping { background: var(--field); }
+  .slackcard.noping p { font-size: 14.5px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
+  .tag { display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 7px 8px; background: var(--sheet); border: 1px solid var(--line); text-align: left; }
+  .tag:hover { border-color: var(--ink); }
+  .tag.on { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .tag strong { display: block; font-size: 14px; }
+  .tag small { display: block; font-size: 12px; color: var(--muted); max-width: 22em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag .initial { flex: none; }
+  .lbl { font-weight: 700; font-size: 14.5px; margin: 0; }
+  .small { font-size: 13px; font-weight: 400 !important; margin-top: 6px; }
+  .stale-flag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--tab); padding: 2px 8px; margin: 0 0 8px; }
+  .stale-item { border-left: 3px solid var(--tab); padding-left: 14px; }
+  .clips .is-stale { color: var(--tab); }
+  .setup-pop { width: min(560px, 100%); padding: 26px 26px 22px; margin-top: 8vh; box-shadow: 6px 6px 0 var(--ink); border-color: var(--ink); }
+  .setup-pop h2 { margin: 0 0 4px; font-size: 1.4rem; }
+  .setup-rows { list-style: none; margin: 18px 0 16px; padding: 0; }
+  .setup-rows li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); min-height: 68px; }
+  .setup-rows li:last-child { border-bottom: 1px solid var(--line); }
+  .setup-rows .grow { flex: 1; min-width: 0; }
+  .setup-rows strong { display: block; }
+  .setup-rows .muted { display: block; font-size: 13.5px; }
+  .setup-rows .addf { margin: 0; }
+  .setup-rows .ok { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--known); color: #fff; font-weight: 700; }
+  .plan { font-size: 13.5px; margin: 2px 0 6px; padding: 8px 10px; border-left: 3px solid var(--line); background: var(--field); }
+  .plan-bundle { border-left-color: var(--brand); }
+  .plan-queue { border-left-color: var(--tab); }
+  .steps { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+  .steps li { margin: 3px 0; }
+  .flist { list-style: none; margin: 0 0 10px; padding: 0; }
+  .flist li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .flist li:last-child { border-bottom: 0; }
+  .flist .grow { flex: 1; min-width: 0; }
+  .flist strong { display: block; font-size: 14.5px; }
+  .flist .muted { display: block; font-size: 13px; overflow-wrap: anywhere; }
+  .x { background: none; border: 0; padding: 4px 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+  .x:hover { color: var(--danger); }
+  .addf { display: flex; gap: 8px; }
+  .addf input { flex: 1; min-width: 0; background: #ffffff; border: 1px solid var(--line); padding: 8px 10px; }
+  .addf { flex-wrap: wrap; }
+  .upload-btn { cursor: pointer; display: inline-flex; align-items: center; }
+  .upload-btn[aria-disabled="true"] { opacity: .6; cursor: progress; }
+  .addf .btn { white-space: nowrap; }
+  .connectors { border-left: 1px solid var(--line); padding-left: 22px; min-width: 0; }
+  .connectors h3 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .conns { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .conn { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+  .conn-icon { grid-row: span 2; width: 38px; height: 38px; background: #ffffff; border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 4px 10px -8px rgba(11,13,18,.5); }
+  .conn-icon img { width: 18px; height: 18px; }
+  .conn-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conn-state { font-size: 12px; color: var(--muted); }
+  .conn.on .conn-state { color: var(--known); font-weight: 600; }
+  .conn:not(.on) .conn-icon img { opacity: .35; }
+  .conn:not(.on) .conn-name { color: var(--muted); }
+  code { font-size: .92em; background: var(--field); padding: 1px 5px; }
+  @media (max-width: 800px) {
+    .srcpanel-body { grid-template-columns: 1fr; }
+    .connectors { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+    .conns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .conn { grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: 4px; }
+    .conn-icon { grid-row: auto; }
+    .conn-name { font-size: 12px; max-width: 100%; white-space: normal; line-height: 1.2; }
+  }
+  /* ---------- Landing page ---------- */
+  .lp { --lp-bg: #f5f6f8; --lp-ink: #17181b; --lp-muted: #5f646e; --lp-tile: #eceef2; --lp-tile-2: #e2e5eb; --lp-line: #dcdfe5; --lp-win: #ffffff;
+        --lp-grid: repeating-linear-gradient(90deg, rgba(23,30,60,.05) 0 1px, transparent 1px 28px), repeating-linear-gradient(0deg, rgba(23,30,60,.05) 0 1px, transparent 1px 28px);
+        background: var(--lp-bg); color: var(--lp-ink); font-size: 15px; line-height: 1.5; }
+  html:has(.lp) { scroll-behavior: smooth; }
+  .lp a { color: inherit; text-decoration: none; }
+  .lp section[id] { scroll-margin-top: 64px; }
+  .lp-in { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  .lp-nav { position: sticky; top: 0; z-index: 5; background: rgba(245,246,248,.9); border-bottom: 1px solid var(--lp-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .lp-nav-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; }
+  .lp-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .lp-logo img { height: 18px; width: auto; }
+  .lp-links { display: flex; gap: 26px; font-size: 14px; }
+  .lp-links a { color: var(--lp-ink); opacity: .85; }
+  .lp-links a:hover { opacity: 1; }
+  .lp-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 14px; }
+  .lp-right .plain { padding: 0 10px; }
+  .lp-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; font-weight: 600; border-radius: 0; font-size: 14px; border: 1px solid transparent; white-space: nowrap; }
+  .lp-pill.dark { background: var(--lp-ink); color: #fff !important; }
+  .lp-pill.dark:hover { background: #33363d; }
+  .lp-pill.soft { background: #fff; border-color: var(--lp-line); }
+  .lp-pill.soft:hover { border-color: #b9bec8; }
+  .lp-pill.line { border-color: var(--lp-line); background: transparent; }
+  .lp-pill.lg { height: 46px; padding: 0 22px; font-size: 15.5px; }
+
+  .lp-hero { padding: 88px 0 0; text-align: center; }
+  .lp-h1 { font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.032em; margin: 0 auto; max-width: 17em; text-wrap: balance; }
+  .lp-h1 em { font-style: normal; color: var(--brand); }
+  .lp-sub { font-size: clamp(1.05rem, 1.7vw, 1.22rem); color: var(--lp-muted); max-width: 32em; margin: 22px auto 0; text-wrap: balance; }
+  .lp-h1 .dim, .lp-dim { color: var(--lp-muted); }
+  .lp-cta { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+
+  .lp-stage { position: relative; margin-top: 56px; height: 600px; overflow: hidden; text-align: left; border: 1px solid var(--lp-line); border-bottom: 0;
+    background: radial-gradient(60% 60% at 50% 0%, rgba(42,53,201,.10), transparent 70%), var(--lp-grid), linear-gradient(180deg, #eef0f6, #e3e7f1); }
+  .lp-win { position: absolute; background: var(--lp-win); border: 1px solid rgba(0,0,0,.08); border-radius: 0; box-shadow: 0 24px 50px -30px rgba(20,26,45,.45); overflow: hidden; z-index: 1; }
+  .lp-win.app { left: 6%; right: 6%; top: 48px; bottom: -2px; }
+  .lp-win.slack { right: 3%; bottom: 28px; width: 370px; z-index: 2; box-shadow: 6px 6px 0 var(--lp-ink); border-color: var(--lp-ink); }
+  .lp-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--lp-line); font-size: 12px; color: var(--lp-muted); }
+  .lp-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6d6d2; }
+  .lp-bar span { flex: 1; text-align: center; margin-right: 46px; }
+  .lp-chan { padding: 12px 14px 14px; font-size: 13px; }
+  .lp-ctx { font-size: 12px; color: var(--lp-muted); margin: 0 0 10px !important; }
+  /* Mockups use the app's own classes, zoomed down to fit. */
+  .mock { zoom: .78; color: var(--ink); background: var(--field); height: 100%; overflow: hidden; font-size: 16.5px; line-height: 1.45; text-align: left; }
+  .mock .wrap { padding: 22px 24px; max-width: none; }
+  .mock-head { border-bottom: 1px solid var(--line); padding: 12px 22px 14px; background: var(--field); }
+  .mock-head .bar-tools { display: flex; align-items: center; gap: 10px; }
+  .mock-head .mode { display: inline-flex; }
+  .mock-head .mode span { padding: 0 12px; min-height: 38px; display: inline-flex; align-items: center; font-size: 14px; color: var(--muted); }
+  .mock-head .mode span.on { background: var(--ink); color: var(--field); font-weight: 600; }
+  .mock .btn { display: inline-flex; align-items: center; }
+  .mock .fake-input { flex: 1; display: flex; align-items: center; height: 46px; padding: 0 12px; background: var(--sheet); border: 1px solid var(--line); }
+  .mock .stack .fake-input { flex: none; height: 42px; }
+  .mock .clips span { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+  .mock h1 { font-size: 1.6rem; }
+  .lp-card.mock { zoom: 1; height: auto; padding: 22px 24px; background: var(--field); }
+  .lp-card.mock .draft { font-size: 1.3rem; }
+  .lp-slackcard { font-size: 14px; }
+  .lp-msg { display: grid; grid-template-columns: 28px 1fr; gap: 8px; }
+  .lp-av { width: 28px; height: 28px; border-radius: 0; background: var(--brand); display: grid; place-items: center; }
+  .lp-av img { width: 15px; filter: invert(1); }
+  .lp-msg b { font-weight: 600; }
+  .lp-msg .app { font-size: 10.5px; color: var(--lp-muted); background: var(--lp-tile); padding: 0 4px; border-radius: 0; margin-left: 4px; }
+  .lp-msg p { margin: 3px 0 8px; line-height: 1.45; }
+  .lp-quote { border-left: 3px solid var(--lp-line); padding-left: 9px; color: #3a3a36; margin: 0 0 10px; }
+  .lp-btns { display: flex; gap: 6px; }
+  .lp-btns span { border: 1px solid var(--lp-line); border-radius: 0; padding: 3px 10px; font-size: 12.5px; background: #fff; }
+  .lp-btns span.go { background: #007a5a; border-color: #007a5a; color: #fff; }
+
+  .lp-tools { padding: 0; border-top: 1px solid var(--lp-line); border-bottom: 1px solid var(--lp-line); background: #fff; }
+  .lp-tools .lp-in { display: flex; align-items: center; justify-content: center; gap: 14px 36px; flex-wrap: wrap; padding-top: 26px; padding-bottom: 26px; }
+  .lp-tools p { margin: 0; font-size: 14px; }
+  .lp-tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 30px; }
+  .lp-tiles li { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #3a3e46; letter-spacing: -0.01em; }
+  .lp-tiles img, .lp-tiles svg { width: 19px; height: 19px; color: var(--lp-ink); }
+
+  .lp-sec { padding: 120px 0 0; }
+  .lp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: center; }
+  .lp-row:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .lp-row:nth-child(even) .lp-row-text { order: 2; }
+  .lp-row + .lp-row { margin-top: 96px; }
+  .lp-row-text { display: flex; flex-direction: column; justify-content: center; padding: 8px; }
+  .lp-row-text h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; margin: 0; }
+  .lp-row-text p { color: var(--lp-muted); font-size: 16px; margin: 14px 0 0; max-width: 28em; }
+  .lp-num { font-family: var(--serif); font-size: 1.6rem; color: var(--brand); margin-bottom: 12px; }
+    .lp-more { color: var(--brand) !important; margin-top: 18px; font-size: 15px; }
+  .lp-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lp-panel { position: relative; background: var(--lp-grid), var(--lp-tile); border: 1px solid var(--lp-line); overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 44px 36px; min-height: 380px; }
+  .lp-card { width: 100%; max-width: 560px; background: var(--lp-win); border: 1px solid rgba(0,0,0,.07); border-radius: 0; box-shadow: 5px 5px 0 var(--lp-ink); border-color: var(--lp-ink); padding: 20px 22px; font-size: 14px; }
+  .lp-card .lp-step { font-size: 13px; }
+
+  .lp-big { padding: 140px 0 0; }
+  .lp-big h2 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+  .lp-steps { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .lp-steps li { border-top: 1px solid var(--lp-ink); padding-top: 18px; }
+  .lp-steps b { display: block; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+  .lp-steps p { margin: 0; color: var(--lp-muted); }
+  .lp-steps .n { color: var(--brand); font-family: var(--serif); font-size: 1.8rem; display: block; margin-bottom: 10px; }
+
+  .lp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .lp-box { background: #fff; border: 1px solid var(--lp-line); padding: 32px; }
+  .lp-box h3 { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .lp-box > p { color: var(--lp-muted); margin: 0 0 20px; }
+  .lp-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .lp-box li { display: flex; gap: 10px; align-items: baseline; }
+  .lp-box li::before { content: ""; flex: none; width: 8px; height: 8px; background: var(--brand); transform: translateY(-1px); }
+  .lp-box li { align-items: center; }
+  .lp-signin h3 { margin-bottom: 4px; }
+  .lp-signin .sso { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .lp-signin .sso .lp-pill, .lp-signin form .lp-pill { width: 100%; justify-content: center; height: 40px; }
+  .lp-signin .stack { max-width: none; margin-top: 14px; }
+  .lp-signin .stack label { font-size: 13.5px; font-weight: 500; }
+  .lp-signin .stack input { border-radius: 0; height: 40px; border-color: var(--lp-line); background: #fff; }
+  .lp-or { display: flex; align-items: center; gap: 12px; color: var(--lp-muted); font-size: 13px; margin: 14px 0 0; }
+  .lp-or::before, .lp-or::after { content: ""; flex: 1; height: 1px; background: var(--lp-line); }
+
+  .lp-choice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--lp-ink); background: #fff; box-shadow: 6px 6px 0 var(--lp-ink); }
+  .lp-choice > div { padding: 32px; }
+  .lp-choice > div + div { border-left: 1px solid var(--lp-line); }
+  .lp-choice h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .lp-choice p { color: var(--lp-muted); margin: 0 0 20px; }
+  .lp-choice .lp-pill { width: 100%; height: 44px; }
+  .lp-choice .stack { max-width: none; gap: 6px; }
+  .lp-choice .stack label { font-size: 13.5px; font-weight: 600; margin-top: 6px; }
+  .lp-choice .stack input { height: 42px; background: #fff; border: 1px solid var(--lp-line); }
+  .lp-choice .stack .lp-pill { margin-top: 12px; }
+  .lp-foot { margin-top: 140px; background: #17181b; color: #d4d7dd; padding: 64px 0 72px; font-size: 14.5px; }
+  .lp-foot .lp-logo img { filter: invert(1); }
+  .lp-foot .lp-logo { color: #fff; }
+  .lp-foot-in { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+  .lp-foot p { margin: 12px 0 0; color: #a3a8b2; max-width: 26em; }
+  .lp-foot h4 { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9aa0aa; }
+  .lp-foot nav { display: flex; flex-direction: column; gap: 8px; }
+  .lp-foot nav a:hover { color: #fff; }
+  .lp-copy { margin-top: 40px !important; font-size: 13px; }
+
+  @media (max-width: 960px) {
+    .lp-links { display: none; }
+    .lp-nav-in { grid-template-columns: 1fr auto; }
+    .lp-row, .lp-split, .lp-choice { grid-template-columns: 1fr; }
+    .lp-row { gap: 24px; }
+    .lp-row:nth-child(even) { grid-template-columns: 1fr; }
+    .lp-row:nth-child(even) .lp-row-text { order: 0; }
+    .lp-choice > div + div { border-left: 0; border-top: 1px solid var(--lp-line); }
+    .lp-row { min-height: 0; }
+    .lp-row-text { padding: 8px 4px 0; }
+        .lp-steps { grid-template-columns: 1fr; }
+    .lp-foot-in { grid-template-columns: 1fr 1fr; }
+    .lp-foot-in > div:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .lp-in { padding: 0 16px; }
+    .lp-right .plain { display: none; }
+    .lp-hero { padding-top: 56px; }
+    .lp-stage { height: 520px; margin-top: 36px; }
+    .lp-choice > div { padding: 22px; }
+    .lp-win.app { left: 12px; right: 12px; top: 24px; }
+    .mock { zoom: .6; }
+    .mock-head .you, .mock-head .mode { display: none; }
+          .lp-win.slack { left: 24px; right: 12px; width: auto; bottom: 20px; }
+    .lp-panel { padding: 16px; }
+    .lp-row { padding: 12px; }
+    .lp-sec { padding-top: 80px; }
+    .lp-big { padding-top: 96px; }
+    .lp-big h2 { font-size: 28px; }
+    .lp-box { padding: 22px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -233,6 +510,10 @@
   <div class="bar-top">
     <button class="brand" type="button" data-act="home" aria-label="Index home"><img src="icons/logo.svg" alt="">Index</button>
     <div class="bar-tools">
+      <div class="mode" id="mode-toggle" role="group" aria-label="Demo or your account" hidden>
+        <button type="button" data-act="data-mode" data-arg="sample" aria-pressed="true">Demo</button>
+        <button type="button" data-act="data-mode" data-arg="real" aria-pressed="false">My account</button>
+      </div>
       <button class="btn" type="button" data-act="bell" id="bell" aria-label="Cards that need you" aria-expanded="false">Cards <span class="count" id="bell-count" hidden>0</span></button>
       <button class="btn" type="button" data-act="settings">Settings</button>
       <span class="you">You</span>
@@ -360,6 +641,7 @@ const state = {
   authed: false, view: 'login', q: '', askId: null, streamId: null, fileId: null,
   helpId: 'asking', legalId: 'privacy', policy: 'ask', notifyCards: true,
   bell: false, correcting: false, composing: false, askError: '', formError: '',
+  live: null, liveResult: null, liveKnown: [], liveFileId: null, liveSeq: 0, folderDraft: '', folderError: '', picking: false, uploading: '', repoDraft: '', repoError: '', slackBudget: {}, slackStats: null, teamError: '', inboxCorrect: null, inboxPass: null, inboxError: '', authTab: 'signin', authNote: '', signupName: '', slackConnectError: '', cardTo: null, cardDraft: null, forceCard: false, forceSend: false, slackUsers: null, slackError: '', liveCards: [], dataMode: savedMode(),
 };
 
 const $ = id => document.getElementById(id);
@@ -371,7 +653,14 @@ const askBy = id => ASKS.find(a => a.id === id);
 const streamBy = id => STREAMS.find(s => s.id === id);
 const sourceBy = id => SOURCES.find(s => s.id === id);
 const readable = file => sourceBy(file.source).mode === 'allow';
-const needsMe = () => ASKS.filter(a => a.to === 'me' && a.status === 'needs-you');
+const needsMe = () => realMode() ? (state.live.inbox || []).filter(q => q.status === 'needs-you').map(q => ({ id: q.id, question: q.question, live: true })) : ASKS.filter(a => a.to === 'me' && a.status === 'needs-you');
+const realMode = () => state.dataMode === 'real' && Boolean(state.live) && !state.live.locked;
+function savedMode() { try { return localStorage.getItem('index.dataMode') === 'real' ? 'real' : 'sample'; } catch { return 'sample'; } }
+function saveMode(mode) { try { localStorage.setItem('index.dataMode', mode); } catch {} }
+// What this browser was signed in as, so a refresh doesn't drop you back on the landing page.
+// The account itself is still checked with the server's session cookie on every load.
+function savedSession() { try { return localStorage.getItem('index.session') || ''; } catch { return ''; } }
+function saveSession(v) { try { v ? localStorage.setItem('index.session', v) : localStorage.removeItem('index.session'); } catch {} }
 
 function resetData() {
   SOURCES = structuredClone(SEED_SOURCES);
@@ -380,6 +669,7 @@ function resetData() {
   OVERLAPS = structuredClone(SEED_OVERLAPS);
   ASKS = structuredClone(SEED_ASKS);
   clock = 10;
+  addLiveSource();
 }
 
 function settle(ask) {
@@ -520,37 +810,225 @@ function footer() {
 }
 
 function renderLogin() {
-  return `<div class="login">
-    <div class="login-copy">
-      <p class="brand" style="margin-bottom:28px"><img src="icons/logo.svg" alt="" style="height:22px"> Index</p>
-      <h1>The fact that isn't in the files.</h1>
-      <p class="lede">Index reads what the teams already wrote. When that is not enough, one person gets a card with a draft. They confirm it, correct it, or pass it on.</p>
-      <article class="card open" aria-hidden="true">
-        <div class="tab">Needs Alice</div>
-        <p class="from">${face('me')} You asked</p>
-        <h2 style="font-size:1.2rem">Who decided to cut history sync from incognito?</h2>
-        <blockquote class="draft">You and Marcus Hill decided on Oct 21. History sync is off in incognito for Release 1, because encrypted sync still exposes visit timing.</blockquote>
-        <p class="muted">Confirm, correct, or pass it on.</p>
-      </article>
-    </div>
-    <div class="login-side">
-      <h2 style="margin-top:0;font-size:1.3rem">Sign in</h2>
-      <p class="muted">Use a work account. This demo signs in locally.</p>
-      <div class="sso">
-        <button class="btn" type="button" data-act="signin" data-arg="google">Continue with Google</button>
-        <button class="btn" type="button" data-act="signin" data-arg="sso">Continue with SSO</button>
+  const folderSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  const docSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  const notesSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9h8 M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  const rfcSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const slackMsg = () => `<div class="lp-msg">
+      <span class="lp-av"><img src="icons/logo.svg" alt=""></span>
+      <div><b>Index</b><span class="app">APP</span>
+        <p><b>Asked on behalf of Felicia.</b> The files don't settle this, so you're the person who'd know.<br>Whenever you have a moment, your answer helps the whole team.</p>
+        <p><b>How long before a card reminder is sent?</b></p>
+        <p class="lp-quote">48 hours. The cards spec says 48, and the Nov 12 design review left Marcus's 24-hour idea open.</p>
+        <p class="lp-ctx">Evidence: cards-spec.txt · Design review, Nov 12</p>
+        <div class="lp-btns"><span class="go">Confirm</span><span>Correct</span><span>Not me</span></div>
+      </div></div>`;
+  // The real app's header and ask bar, drawn with the app's own classes.
+  const appHead = q => `<div class="mock-head">
+      <div class="bar-top"><span class="brand"><img src="icons/logo.svg" alt="">Index</span>
+        <span class="bar-tools"><span class="mode"><span>Demo</span><span class="on">My account</span></span><span class="btn">Cards</span><span class="btn">Settings</span><span class="you">You</span></span></div>
+      <div class="ask"><span class="fake-input">${q}</span><span class="btn solid">Ask</span></div>
+    </div>`;
+  return `<div class="lp">
+    <nav class="lp-nav" aria-label="Index">
+      <div class="lp-in lp-nav-in">
+        <a class="lp-logo" href="#top"><img src="icons/logo.svg" alt=""> Index</a>
+        <div class="lp-links">
+          <a href="#features">Product</a>
+          <a href="#sources">Connectors</a>
+          <a href="#how">How it works</a>
+          <a href="#security">Security</a>
+        </div>
+        <div class="lp-right">
+          <a class="plain" href="#signin">Sign in</a>
+          <button class="lp-pill dark" type="button" data-act="guest">Try the demo</button>
+        </div>
       </div>
-      <form class="stack" data-form="email" novalidate style="margin-top:16px">
-        <label for="email">Work email</label>
-        <input id="email" type="email" autocomplete="off" placeholder="you@company.com">
-        <button class="btn solid" type="submit">Continue with email</button>
-        ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
-      </form>
-    </div>
+    </nav>
+
+    <section class="lp-hero" id="top">
+      <div class="lp-in">
+        <h1 class="lp-h1">Cross-team knowledge that stays up&#8209;to&#8209;date, <em>so you’re never out of the loop.</em></h1>
+        <p class="lp-sub">The agentic, self-repairing knowledge base for product teams. Context you can trust.</p>
+        <div class="lp-cta">
+          <button class="lp-pill dark lg" type="button" data-act="guest">Try the guest demo</button>
+          <a class="lp-pill soft lg" href="#signin">Sign in</a>
+        </div>
+        <div class="lp-stage" aria-hidden="true">
+          <div class="lp-win app">
+            <div class="lp-bar"><i></i><i></i><i></i><span>localhost:8732</span></div>
+            <div class="mock">
+              ${appHead('How long before a card reminder is sent?')}
+              <div class="wrap">
+                <p class="muted">Asked of index-team, felicia-yan/index-prototype, Slack (Acme)</p>
+                <h1>How long before a card reminder is sent?</h1>
+                <p class="gap">The cards spec says 48 hours. In the Nov 12 design review, Marcus wanted 24, and it was left for Felicia to decide.</p>
+                <p>Priya Shah would likely know.</p>
+                <blockquote class="draft">48 hours, for now. The 24-hour reminder Marcus suggested was not decided.</blockquote>
+                <div class="clips"><span>Cards spec</span><span>Design review, Nov 12</span></div>
+                <section class="slackcard">
+                  <h3><img src="${iconURL('slack')}" alt=""> Ask the person who knows</h3>
+                  <div class="stack">
+                    <label>Send a card to</label>
+                    <span class="fake-input">Priya Shah · Eng lead</span>
+                    <p class="plan">Priya Shah has had 0 of 2 cards today. This one goes now.</p>
+                    <div class="actions"><span class="btn solid">Send card on Slack</span></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div class="lp-win slack">
+            <div class="lp-bar"><i></i><i></i><i></i><span>Slack · Index</span></div>
+            <div class="lp-chan">${slackMsg()}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-tools" id="sources">
+      <div class="lp-in">
+        <p class="lp-dim">Reads what your teams already write</p>
+        <ul class="lp-tiles">
+          <li>${folderSvg}Local folders</li>
+          <li><img src="${iconURL('slack')}" alt="">Slack</li>
+          <li><img src="${iconURL('github')}" alt="">GitHub</li>
+          <li>${docSvg}Specs &amp; PRDs</li>
+          <li>${notesSvg}Meeting notes</li>
+          <li>${rfcSvg}RFCs &amp; ADRs</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="lp-sec" id="features">
+      <div class="lp-in">
+        <div class="lp-row">
+          <div class="lp-row-text">
+            <div class="lp-num">01</div>
+            <h3>Answers with receipts</h3>
+            <p>Ask what another team decided, in plain words. Index answers from the passages that agree, and cites every one.</p>
+            <button class="text lp-more" type="button" data-act="guest">Try an ask →</button>
+          </div>
+          <div class="lp-panel" aria-hidden="true">
+            <div class="lp-card mock">
+              <p class="muted">Asked of index-team</p>
+              <h1>When does the beta launch?</h1>
+              <blockquote class="draft">The private beta opens Dec 15, 2026, for 5 design partner teams.</blockquote>
+              <div class="clips"><span>Beta launch plan</span><span>Weekly sync, Nov 4</span></div>
+              <p class="filed">From your files.</p>
+              <div class="actions"><span class="btn">Confirm and file it</span><span class="btn">Correct</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-row">
+          <div class="lp-row-text">
+            <div class="lp-num">02</div>
+            <h3>Docs that repair themselves</h3>
+            <p>When a PRD falls behind a newer decision, Index answers from the newer one and marks the old doc out of date, saying exactly what changed.</p>
+            <button class="text lp-more" type="button" data-act="guest">See a stale doc →</button>
+          </div>
+          <div class="lp-panel" aria-hidden="true">
+            <div class="lp-card mock">
+              <p class="muted">Asked of index-team, felicia-yan/index-prototype</p>
+              <h1>Is Google Drive in v1?</h1>
+              <blockquote class="draft">No. Google Drive was cut from v1 on Nov 4 and moves to v1.1, after the beta. GitHub and Slack ship first.</blockquote>
+              <div class="clips"><span>Weekly sync, Nov 4</span><span>Index PRD: v1 (out of date)</span></div>
+              <p class="filed">From your files.</p>
+              <p class="hint">Index PRD: v1 looks out of date: it still lists Google Drive, which the Nov 4 sync moved to v1.1.</p>
+            </div>
+          </div>
+        </div>
+        <div class="lp-row">
+          <div class="lp-row-text">
+            <div class="lp-num">03</div>
+            <h3>One card to the person who knows</h3>
+            <p>When the files don’t settle it, the owner gets one Slack card, asked on behalf of you, with no deadline. What they confirm becomes the known answer for everyone.</p>
+            <button class="text lp-more" type="button" data-act="guest">Send a card →</button>
+          </div>
+          <div class="lp-panel" aria-hidden="true">
+            <div class="lp-card lp-slackcard">${slackMsg()}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-big" id="how">
+      <div class="lp-in">
+        <h2>Never be the last to know.</h2>
+        <ol class="lp-steps">
+          <li><span class="n">01</span><b>Sync your tool stack</b><p>Connect folders, GitHub, and Slack. Index reads what your teams already write, and nothing you block.</p></li>
+          <li><span class="n">02</span><b>Search for the latest info</b><p>Ask in plain words. Index answers from the newest passages and flags anything that has fallen behind.</p></li>
+          <li><span class="n">03</span><b>Get answers from other teams</b><p>When the files don’t settle it, the person who knows confirms once, and their answer updates company knowledge.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lp-sec" id="security">
+      <div class="lp-in lp-split">
+        <div class="lp-box">
+          <h3>Private by default</h3>
+          <p>You choose what Index can read, and every answer shows where it came from.</p>
+          <ul>
+            <li>Allow or block each source</li>
+            <li>Reads only Slack channels it’s invited to</li>
+            <li>Runs on your machine, or your team’s own server</li>
+            <li>Your real data sits behind a sign-in</li>
+          </ul>
+        </div>
+        <div class="lp-box">
+          <h3>Built from what PMs told us</h3>
+          <p>In interviews, 7 of 10 PMs found out about another team’s decision only after it affected their launch.</p>
+          <ul>
+            <li>Cards go one-on-one, never to a group</li>
+            <li>Asked on behalf of a named PM</li>
+            <li>Anyone can pass a card to the right owner</li>
+            <li>Confirmed answers are reused, not asked twice</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-sec" id="signin">
+      <div class="lp-in">
+        <div class="lp-choice">
+          <div>
+            <h3>Guest demo</h3>
+            <p>Explore a sample company: a browser team shipping incognito mode, new API permissions, and an experiment that might collide. No account needed.</p>
+            <button class="lp-pill dark" type="button" data-act="guest">Continue as guest</button>
+          </div>
+          <div>
+          ${state.live && state.live.auth === 'supabase' ? accountFormHTML() : `
+            <h3>Sign in</h3>
+            <p>Use your own folders, GitHub repos, and Slack.</p>
+            <form class="stack" data-form="login" novalidate>
+              ${state.live && state.live.usernameSet ? `<label for="login-user">Username</label>
+              <input id="login-user" autocomplete="username" value="${esc(state.loginUser || '')}">` : ''}
+              <label for="login-pw">Password</label>
+              <input id="login-pw" type="password" autocomplete="current-password" ${state.live && !state.live.passwordSet && !state.live.locked ? 'placeholder="Not needed on this machine"' : ''}>
+              <button class="lp-pill dark" type="submit">Sign in</button>
+              ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+            </form>`}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-foot">
+      <div class="lp-in lp-foot-in">
+        <div>
+          <a class="lp-logo" href="#top"><img src="icons/logo.svg" alt=""> Index</a>
+          <p>The agentic, self-repairing knowledge base for product teams.</p>
+        </div>
+        <div><h4>Product</h4><nav aria-label="Product"><a href="#features">Features</a><a href="#sources">Connectors</a><a href="#how">How it works</a><a href="#signin">Sign in</a></nav></div>
+        <div><h4>Legal</h4><nav aria-label="Legal"><a href="#privacy" data-act="legal" data-arg="privacy">Privacy</a><a href="#terms" data-act="legal" data-arg="terms">Terms</a><a href="#security-page" data-act="legal" data-arg="security">Security</a></nav></div>
+        <p class="lp-copy">Index, Inc. © 2026</p>
+      </div>
+    </footer>
   </div>`;
 }
 
 function renderHome() {
+  if (realMode()) return renderRealHome();
   const waiting = ASKS.filter(a => a.from === 'me' && a.status === 'waiting');
   const known = ASKS.filter(a => a.status === 'known').sort((a, b) => b.at - a.at);
   const mine = STREAMS.filter(s => s.status === 'working' || s.status === 'watching');
@@ -610,6 +1088,7 @@ function overlapHTML(o) {
 }
 
 function renderAsk() {
+  if (realMode()) return renderLiveAsk();
   const found = interpret(state.q);
   let body = '';
   if (found.kind === 'memory') {
@@ -691,14 +1170,17 @@ function renderSettings() {
   return `<div class="wrap">
     <p><button class="text" type="button" data-act="home">Back to home</button></p>
     <h1>Settings</h1>
-    <h2>Sources</h2>
+    ${sourcesPanelHTML()}
+    ${realMode() ? teamHTML() : ''}
+    <h2>Allow and block</h2>
     <ul class="stack" style="list-style:none;padding:0">
-      ${SOURCES.map(s => `<li class="src">
+      ${SOURCES.filter(s => ['local', 'github', 'slack-live'].includes(s.id) === realMode()).map(s => `<li class="src">
         <label><input type="checkbox" name="source" data-arg="${s.id}" ${s.mode === 'allow' ? 'checked' : ''}> ${esc(s.label)}</label>
         <span class="muted">${esc(s.path)}</span>
         ${s.id === 'downloads' ? '<button class="btn preview" type="button" data-act="open-file" data-arg="dl1">Preview Legacy scope export</button>' : ''}
       </li>`).join('')}
     </ul>
+    ${liveFolders().length ? `<p class="muted">My folders: ${state.live.files} files, ${state.live.passages} passages. ${state.live.drafting ? 'Claude drafts answers.' : 'No API key, so asks show matching passages only.'} <button class="text" type="button" data-act="live-reindex">Read the folders again</button></p>` : ''}
     <h2>Asking</h2>
     <div class="stack">
       <label><input type="radio" name="policy" value="ask" ${state.policy === 'ask' ? 'checked' : ''}> Ask the owner with a card</label>
@@ -707,8 +1189,179 @@ function renderSettings() {
     <h2>Notifications</h2>
     <label><input type="checkbox" name="alerts" ${state.notifyCards ? 'checked' : ''}> Show cards that need you on the bell</label>
     <h2>Profile</h2>
-    <p class="from">${face('me')} You <span class="muted">Product manager</span></p>
-    <p><button class="btn" type="button" data-act="signout">Sign out</button></p>
+    ${realMode() && state.live.account ? `<p class="from"><span class="initial">${esc((state.live.account.name || state.live.account.email || 'Y')[0].toUpperCase())}</span> ${esc(state.live.account.name || 'You')} <span class="muted">${esc(state.live.account.email || 'This machine')}${state.live.account.owner ? ' · owner' : ''}</span></p>` : `<p class="from">${face('me')} You <span class="muted">Product manager</span></p>`}
+    <p class="actions"><button class="btn" type="button" data-act="signout">Sign out</button>${state.live && state.live.passwordSet && !state.live.locked ? '<button class="btn" type="button" data-act="lock">Lock my account</button>' : ''}</p>
+    ${footer()}
+  </div>`;
+}
+
+function renderUnlock() {
+  return `<div class="wrap">
+    <p><button class="text" type="button" data-act="home">Back to the demo</button></p>
+    <h1>Sign in to your account</h1>
+    <p class="muted">Your folders, repos, and Slack are behind a sign-in. The demo stays open to guests.</p>
+    <form class="stack" data-form="unlock" novalidate style="margin-top:18px">
+      ${state.live && state.live.usernameSet ? `<label for="unlock-user">Username</label>
+      <input id="unlock-user" autocomplete="username">` : ''}
+      <label for="unlock-pw">Password</label>
+      <input id="unlock-pw" type="password" autocomplete="current-password">
+      <div class="actions"><button class="btn solid" type="submit">Unlock</button></div>
+      ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+    </form>
+    ${footer()}
+  </div>`;
+}
+
+const UPLOAD_EXT = /\.(md|markdown|txt|text|rst|org|csv|tsv|json|ya?ml|html?|tex)$/i;
+const SKIP_PART = /(^|\/)(\.[^/]*|node_modules|dist|build)(\/|$)/;
+async function uploadFolder(fileList) {
+  const all = [...fileList];
+  if (!all.length) return;
+  const name = (all[0].webkitRelativePath || all[0].name).split('/')[0] || 'folder';
+  const picked = all.filter(f => {
+    const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/');
+    return rel && UPLOAD_EXT.test(rel) && !SKIP_PART.test(rel) && f.size <= 1_000_000;
+  });
+  if (!picked.length) { state.folderError = `${name} has no text files Index can read.`; render(); return; }
+  if (picked.length > 2000) { state.folderError = `${name} has ${picked.length} text files. Upload a folder with at most 2,000.`; render(); return; }
+  const bytes = picked.reduce((n, f) => n + f.size, 0);
+  if (bytes > 25_000_000) { state.folderError = `${name} is ${Math.round(bytes / 1e6)} MB of text. Upload a folder under 25 MB.`; render(); return; }
+  state.folderError = '';
+  state.uploading = `Reading ${picked.length} files…`; render();
+  try {
+    const files = await Promise.all(picked.map(async f => ({ path: f.webkitRelativePath.split('/').slice(1).join('/'), text: await f.text() })));
+    state.uploading = `Uploading ${name}…`; render();
+    state.live = await api('/api/uploads', { method: 'POST', body: JSON.stringify({ name, files }) });
+    addLiveSource();
+    const added = state.live.folders[state.live.folders.length - 1];
+    toast(`Uploaded ${added.name}: ${added.files} files.`);
+  } catch (err) {
+    state.folderError = err.message;
+  }
+  state.uploading = '';
+  render();
+}
+
+function accountFormHTML() {
+  const up = state.authTab === 'signup';
+  return `<div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="${!up}" data-act="auth-tab" data-arg="signin">Sign in</button>
+      <button type="button" role="tab" aria-selected="${up}" data-act="auth-tab" data-arg="signup">Create account</button>
+    </div>
+    <p>${up ? 'Your own Index: connect a folder, GitHub, and Slack in a couple of minutes.' : 'Use your own folders, GitHub repos, and Slack.'}</p>
+    ${state.authNote ? `<p class="filed">${esc(state.authNote)}</p>` : ''}
+    <form class="stack" data-form="${up ? 'signup' : 'login'}" novalidate>
+      ${up ? `<label for="signup-name">Your name</label><input id="signup-name" autocomplete="name" value="${esc(state.signupName || '')}">` : ''}
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" autocomplete="email" value="${esc(state.loginUser || '')}">
+      <label for="login-pw">Password</label>
+      <input id="login-pw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" ${up ? 'placeholder="At least 8 characters"' : ''}>
+      <button class="lp-pill dark" type="submit">${up ? 'Create account' : 'Sign in'}</button>
+      ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+    </form>`;
+}
+
+// After signing in or creating an account: load the account, then setup or home.
+async function enterAccount(s) {
+  state.live = s; state.formError = ''; state.authNote = '';
+  addLiveSource(); await liveLoadKnown();
+  if (slackCards()) { try { state.liveCards = await api('/api/slack/cards'); } catch {} }
+  livePoll();
+  state.authed = true;
+  saveSession('account');
+  state.dataMode = 'real'; saveMode('real');
+  go('home');
+}
+
+const SLACK_MANIFEST = {
+  display_information: { name: 'Index', description: 'Cross-team knowledge that stays up to date.', background_color: '#232fd3' },
+  features: { app_home: { home_tab_enabled: false, messages_tab_enabled: true, messages_tab_read_only_enabled: false }, bot_user: { display_name: 'Index', always_online: true } },
+  oauth_config: { scopes: { bot: ['channels:read', 'channels:history', 'groups:read', 'groups:history', 'users:read', 'chat:write', 'im:write', 'im:history'] } },
+  settings: { event_subscriptions: { bot_events: ['message.im'] }, interactivity: { is_enabled: true }, org_deploy_enabled: false, socket_mode_enabled: true, token_rotation_enabled: false },
+};
+const slackCreateURL = () => `https://api.slack.com/apps?new_app=1&manifest_json=${encodeURIComponent(JSON.stringify(SLACK_MANIFEST))}`;
+
+function slackConnectHTML() {
+  return `<ol class="steps">
+      <li><a class="text" href="${slackCreateURL()}" target="_blank" rel="noopener noreferrer">Create the Index app in Slack</a>. It opens with everything filled in. Pick your workspace and choose Create.</li>
+      <li>Choose <b>Install to workspace</b>. Then under <b>OAuth &amp; Permissions</b>, copy the Bot User OAuth Token.</li>
+      <li>Under <b>Basic Information</b>, then <b>App-Level Tokens</b>, generate one with <code>connections:write</code>, so cards can have buttons.</li>
+    </ol>
+    <form class="stack" data-form="slack-connect" novalidate style="margin-top:10px">
+      <label for="slack-bot">Bot token</label>
+      <input id="slack-bot" type="password" autocomplete="off" placeholder="xoxb-…">
+      <label for="slack-app">App-level token <span class="muted">(for cards)</span></label>
+      <input id="slack-app" type="password" autocomplete="off" placeholder="xapp-…">
+      <div class="actions"><button class="btn solid" type="submit">Connect Slack</button></div>
+      ${state.slackConnectError ? `<p class="problem">${esc(state.slackConnectError)}</p>` : ''}
+      <p class="hint muted">Then type /invite @Index in each channel it should read. Each account needs its own Slack app.</p>
+    </form>`;
+}
+
+function teamHTML() {
+  const team = state.live?.team || [];
+  const slackOn = liveSlack().connected;
+  const rows = team.map(t => `<li><span class="initial">${esc(t.name[0])}</span><span class="grow"><strong>${esc(t.name)}${t.name.toLowerCase() === (state.live?.account?.name || '').toLowerCase() ? ' <span class="muted">(you)</span>' : ''}</strong><span class="muted">${esc(t.role || 'Teammate')}${slackOn ? ` · ${t.slackId ? `on Slack${t.slack ? ` as @${esc(t.slack)}` : ''}` : 'not found in Slack: add their Slack handle'}` : ''}</span></span>
+      <button class="x" type="button" data-act="team-remove" data-arg="${esc(t.name)}" aria-label="Remove ${esc(t.name)}">Remove</button></li>`).join('');
+  return `<section class="srcpanel team" aria-labelledby="team-h">
+    <div class="srcpanel-head"><h2 id="team-h">Team</h2><p class="muted">${team.length} ${team.length === 1 ? 'person' : 'people'}. Index suggests them first when a card is needed.</p></div>
+    <ul class="flist">${rows || '<li class="muted">No teammates yet.</li>'}</ul>
+    <form class="addf" data-form="team-add" novalidate>
+      <label class="sr" for="tm-name">Name</label><input id="tm-name" autocomplete="off" placeholder="Full name, as in Slack">
+      <label class="sr" for="tm-role">Role</label><input id="tm-role" autocomplete="off" placeholder="Role">
+      <label class="sr" for="tm-slack">Slack handle</label><input id="tm-slack" autocomplete="off" placeholder="Slack handle, if different">
+      <button class="btn solid" type="submit">Add</button>
+    </form>
+    ${state.teamError ? `<p class="problem">${esc(state.teamError)}</p>` : ''}
+  </section>`;
+}
+
+// First run: a quick popup over home to connect a folder, a repo, and Slack.
+function setupPopup() {
+  if (!state.authed || state.view !== 'home' || !realMode() || !state.live.account || state.live.account.setupDone) return '';
+  const f = liveFolders(), r = liveRepos(), sl = liveSlack();
+  const done = (label, detail) => `<span class="ok">✓</span><span class="grow"><strong>${label}</strong><span class="muted">${detail}</span></span>`;
+  const folderRow = f.length
+    ? done(esc(f.map(x => x.name).join(', ')), `${f.reduce((n, x) => n + (x.files || 0), 0)} files`)
+    : state.live.canPick
+      ? `<span class="grow"><strong>A folder on this Mac</strong><span class="muted">Specs, notes, docs</span></span><button class="btn solid" type="button" data-act="live-pick-folder" ${state.picking ? 'disabled' : ''}>${state.picking ? 'Choose in the window…' : 'Choose folder…'}</button>`
+      : `<span class="grow"><strong>A folder</strong><span class="muted">Specs, notes, docs</span></span><label class="btn solid upload-btn">${state.uploading ? esc(state.uploading) : 'Upload folder…'}<input type="file" id="folder-upload" webkitdirectory directory multiple hidden></label>`;
+  const repoRow = r.length
+    ? done(esc(r.map(x => x.name).join(', ')), r[0].error ? esc(r[0].error) : `${r.reduce((n, x) => n + (x.files || 0), 0)} docs, ${r.reduce((n, x) => n + (x.issues || 0), 0)} issues and pull requests`)
+    : `<form class="addf grow" data-form="live-repo" novalidate><label class="sr" for="repo-name">GitHub repo</label><input id="repo-name" autocomplete="off" placeholder="GitHub repo, like owner/name" value="${esc(state.repoDraft || '')}"><button class="btn solid" type="submit">Add</button></form>`;
+  const slackRow = sl.connected
+    ? done('Slack', `Connected to ${esc(sl.team)}`)
+    : `<span class="grow"><strong>Slack</strong><span class="muted">Connect it later in Settings</span></span>`;
+  return `<div class="scrim setup-scrim">
+    <article class="evidence setup-pop" role="dialog" aria-modal="true" aria-labelledby="setup-h">
+      <h2 id="setup-h">Connect your sources</h2>
+      <p class="muted">Index answers from these. You can change them any time in Settings.</p>
+      <ul class="setup-rows">
+        <li>${folderRow}</li>
+        <li>${repoRow}</li>
+        <li>${slackRow}</li>
+      </ul>
+      ${state.folderError ? `<p class="problem">${esc(state.folderError)}</p>` : ''}
+      ${state.repoError ? `<p class="problem">${esc(state.repoError)}</p>` : ''}
+      <div class="actions"><button class="btn solid" type="button" data-act="live-setup-done">${f.length || r.length ? 'Done' : 'Skip for now'}</button></div>
+    </article>
+  </div>`;
+}
+
+function renderSetup() {
+  const acct = state.live?.account || {};
+  return `<div class="wrap setup">
+    <p class="muted">Step 1 of 2</p>
+    <h1>Set up your Index</h1>
+    <p class="lede">Connect any of these now: a folder on your computer, a GitHub repo, or your team’s Slack. You can skip any of them and change them later in Settings.</p>
+    ${sourcesPanelHTML()}
+    <form class="stack setup-finish" data-form="setup" novalidate>
+      <p class="muted">Step 2 of 2</p>
+      <label for="setup-name">Your name</label>
+      <input id="setup-name" autocomplete="name" value="${esc(acct.name || state.signupName || '')}" placeholder="Shown on cards as “Asked on behalf of …”">
+      <div class="actions"><button class="btn solid" type="submit">Finish setup</button></div>
+      ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+    </form>
     ${footer()}
   </div>`;
 }
@@ -758,32 +1411,40 @@ function bellHTML() {
   if (!state.notifyCards) return '<p>Card alerts are off. Cards that need you still show on the home page.</p>';
   const items = needsMe();
   if (!items.length) return '<p>Nothing needs you.</p>';
-  return items.map(a => `<button type="button" data-act="open-ask" data-arg="${a.id}">${esc(a.question)}</button>`).join('');
+  return items.map(a => `<button type="button" data-act="${a.live ? 'home' : 'open-ask'}" data-arg="${a.id}">${esc(a.question)}</button>`).join('');
 }
 
 function render() {
   document.body.classList.toggle('in', state.authed);
-  document.body.classList.toggle('modal', Boolean(state.fileId));
-  const view = !state.authed ? 'login'
+  document.body.classList.toggle('modal', Boolean(state.fileId || state.liveFileId));
+  const view = !state.authed ? (state.view === 'legal' ? 'legal' : 'login')
     : state.view === 'ask' ? 'ask'
     : state.view === 'card' ? 'card'
     : state.view === 'stream' ? 'stream'
     : state.view === 'settings' ? 'settings'
     : state.view === 'help' ? 'help'
     : state.view === 'legal' ? 'legal'
+    : state.view === 'unlock' ? 'unlock'
+    : state.view === 'setup' ? 'setup'
     : 'home';
-  state.view = state.authed ? view : 'login';
+  state.view = state.authed || view === 'legal' ? view : 'login';
   const html = {
     login: renderLogin, home: renderHome, ask: renderAsk, card: renderCard,
-    stream: renderStream, settings: renderSettings, help: renderHelp, legal: renderLegal,
+    stream: renderStream, settings: renderSettings, help: renderHelp, legal: renderLegal, unlock: renderUnlock, setup: renderSetup,
   }[state.view]();
-  $('app').innerHTML = html + fileOverlay();
+  $('app').innerHTML = html + fileOverlay() + liveOverlay() + setupPopup();
   const err = $('ask-error');
   err.hidden = !state.askError;
   err.textContent = state.askError || '';
   const q = $('q');
   if (q && document.activeElement !== q) q.value = state.q || '';
   if (q) q.setAttribute('aria-invalid', state.askError ? 'true' : 'false');
+  const you = document.querySelector('header .you');
+  if (you) you.textContent = realMode() && state.live.account ? (state.live.account.name || state.live.account.email || 'You').split(' ')[0] : 'You';
+  const toggle = $('mode-toggle');
+  toggle.hidden = !state.live;
+  toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.arg === 'real') === realMode())));
+  if (q) q.placeholder = realMode() ? 'Ask about your folders, repos, and Slack' : 'Ask what another team decided';
   const n = needsMe().length;
   const count = $('bell-count');
   count.hidden = !state.authed || !state.notifyCards || n === 0;
@@ -793,7 +1454,7 @@ function render() {
   const pop = $('bell-pop');
   pop.hidden = !state.bell;
   pop.innerHTML = state.bell ? bellHTML() : '';
-  document.title = state.view === 'login' ? 'Sign in · Index' : 'Index';
+  document.title = state.view === 'login' ? 'Index · Cross-team knowledge that stays up-to-date' : 'Index';
   const problems = audit();
   window.__auditErrors = problems;
   if (problems.length) console.error('Index audit', problems);
@@ -808,6 +1469,8 @@ function toast(message) {
 }
 
 function go(view, extra = {}) {
+  const leavingLogin = !document.body.classList.contains('in');
+  if (state.view !== view || leavingLogin) window.scrollTo({ top: 0, behavior: 'instant' });
   state.view = view;
   state.askError = '';
   state.formError = '';
@@ -820,6 +1483,14 @@ function go(view, extra = {}) {
 }
 
 function onAct(act, arg) {
+  if (act === 'guest') {
+    saveSession('guest');
+    state.authed = true;
+    state.formError = '';
+    state.dataMode = 'sample'; saveMode('sample');
+    go('home');
+    return;
+  }
   if (act === 'signin') {
     state.authed = true;
     state.formError = '';
@@ -827,6 +1498,12 @@ function onAct(act, arg) {
     return;
   }
   if (act === 'signout') {
+    saveSession('');
+    if (state.live && !state.live.locked && state.live.auth && state.live.auth !== 'open') {
+      api('/api/logout', { method: 'POST' }).catch(() => {});
+      state.live = { locked: true, hosted: state.live.hosted, auth: state.live.auth, passwordSet: true, usernameSet: state.live.usernameSet };
+      state.dataMode = 'sample'; saveMode('sample');
+    }
     resetData();
     state.authed = false;
     state.q = '';
@@ -843,7 +1520,37 @@ function onAct(act, arg) {
     return;
   }
   if (act === 'home') { state.q = ''; go('home'); return; }
-  if (act === 'settings') { go('settings'); return; }
+  if (act === 'auth-tab') { state.authTab = arg; state.formError = ''; state.authNote = ''; render(); return; }
+  if (act === 'team-remove') {
+    api('/api/team/remove', { method: 'POST', body: JSON.stringify({ name: arg }) }).then(s => { state.live = s; render(); }).catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'slack-disconnect') {
+    api('/api/slack/disconnect', { method: 'POST' }).then(s => { state.live = s; addLiveSource(); toast('Slack disconnected.'); render(); }).catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'data-mode') {
+    if (arg === 'real' && state.live && state.live.locked) { go('unlock'); return; }
+    const mode = arg === 'real' && state.live ? 'real' : 'sample';
+    if (mode === state.dataMode && state.view !== 'settings') return;
+    state.dataMode = mode;
+    saveMode(mode);
+    state.q = '';
+    state.liveResult = null;
+    toast(mode === 'real' ? 'Showing your account.' : 'Showing the demo.');
+    go(state.view === 'settings' ? 'settings' : 'home');
+    return;
+  }
+  if (act === 'settings') { go('settings'); if (realMode() && slackCards()) api('/api/slack/stats').then(x => { state.slackStats = x; if (state.view === 'settings') render(); }).catch(() => {}); return; }
+  if (act === 'lock') {
+    api('/api/logout', { method: 'POST' }).catch(() => {}).finally(() => {
+      state.live = { locked: true, hosted: state.live?.hosted };
+      state.dataMode = 'sample'; saveMode('sample');
+      toast('Locked. Your account needs the password again.');
+      go('home');
+    });
+    return;
+  }
   if (act === 'help') { go('help', { helpId: arg || state.helpId }); return; }
   if (act === 'legal') { go('legal', { legalId: arg || 'privacy' }); return; }
   if (act === 'bell') { state.bell = !state.bell; render(); return; }
@@ -856,7 +1563,8 @@ function onAct(act, arg) {
     document.querySelector('[aria-label="Close evidence"]')?.focus();
     return;
   }
-  if (act === 'close-file') { state.fileId = null; render(); return; }
+  if (act === 'close-file') { state.fileId = null; state.liveFileId = null; render(); return; }
+  if (act.startsWith('live-')) { onLiveAct(act, arg); return; }
   if (act === 'send') {
     const ask = askBy(arg);
     ask.status = 'waiting';
@@ -929,6 +1637,12 @@ function onSubmit(name, form) {
     }
     state.q = q;
     state.askError = '';
+    if (realMode()) {
+      if (liveOn()) { liveAsk(q); return; }
+      state.liveResult = { error: 'Connect a source in Settings first, or switch to the demo.' };
+      go('ask');
+      return;
+    }
     go('ask');
     return;
   }
@@ -968,6 +1682,100 @@ function onSubmit(name, form) {
     render();
     return;
   }
+  if (name === 'login') {
+    const username = (form.querySelector('#login-user') || form.querySelector('#login-email'))?.value.trim() || '';
+    const password = form.querySelector('#login-pw').value;
+    state.loginUser = username;
+    if (state.live && state.live.auth === 'supabase' && !username) { state.formError = 'Enter your email.'; render(); $('login-email')?.focus(); return; }
+    if (!state.live) {
+      state.formError = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'Signing in needs the Index server. Run npm start, or use the guest demo.' : 'Sign-in isn’t open on this site yet. Try the guest demo.';
+      render(); return;
+    }
+    const needs = state.live.locked || state.live.passwordSet;
+    if (needs && state.live.usernameSet && !username) { state.formError = 'Enter your username.'; render(); $('login-user')?.focus(); return; }
+    if (needs && !password) { state.formError = 'Enter your password.'; render(); $('login-pw')?.focus(); return; }
+    (needs ? api('/api/login', { method: 'POST', body: JSON.stringify({ username, email: username, password }) }) : api('/api/status'))
+      .then(enterAccount)
+      .catch(err => { state.formError = err.message; render(); $('login-pw')?.focus(); });
+    return;
+  }
+  if (name === 'signup') {
+    const name_ = form.querySelector('#signup-name').value.trim();
+    const email = form.querySelector('#login-email').value.trim();
+    const password = form.querySelector('#login-pw').value;
+    state.loginUser = email; state.signupName = name_;
+    if (!name_) { state.formError = 'Enter your name. Cards say they were asked on your behalf.'; render(); $('signup-name')?.focus(); return; }
+    if (!email) { state.formError = 'Enter your email.'; render(); $('login-email')?.focus(); return; }
+    if (password.length < 8) { state.formError = 'Use a password with at least 8 characters.'; render(); $('login-pw')?.focus(); return; }
+    api('/api/auth/signup', { method: 'POST', body: JSON.stringify({ name: name_, email, password }) })
+      .then(s => {
+        if (s.confirm) { state.formError = ''; state.authNote = `Check ${s.email} for a link from Supabase to confirm your account, then sign in.`; state.authTab = 'signin'; render(); return; }
+        return enterAccount(s);
+      })
+      .catch(err => { state.formError = err.message; render(); });
+    return;
+  }
+  if (name === 'slack-connect') {
+    const botToken = form.querySelector('#slack-bot').value.trim();
+    const appToken = form.querySelector('#slack-app').value.trim();
+    if (!botToken) { state.slackConnectError = 'Paste the bot token (xoxb-…).'; render(); $('slack-bot')?.focus(); return; }
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Connecting…';
+    api('/api/slack/connect', { method: 'POST', body: JSON.stringify({ botToken, appToken }) })
+      .then(s => { state.live = s; state.slackConnectError = ''; addLiveSource(); livePoll(); toast(`Connected to ${s.slack.team}.`); render(); })
+      .catch(err => { state.slackConnectError = err.message; render(); });
+    return;
+  }
+  if (name === 'inbox-correct') {
+    const id = form.dataset.id, answer = form.querySelector('textarea').value.trim();
+    if (!answer) { state.inboxError = 'Write the answer first.'; render(); return; }
+    api('/api/inbox/answer', { method: 'POST', body: JSON.stringify({ id, answer }) })
+      .then(async s => { state.live = s; state.inboxCorrect = null; state.inboxError = ''; await liveLoadKnown(); toast('Saved. Index will use your answer from now on.'); render(); })
+      .catch(err => { state.inboxError = err.message; render(); });
+    return;
+  }
+  if (name === 'inbox-pass') {
+    const id = form.dataset.id, to = form.querySelector('select').value;
+    api('/api/inbox/pass', { method: 'POST', body: JSON.stringify({ id, to }) })
+      .then(s => { state.live = s; state.inboxPass = null; toast(`Passed to ${to}.`); render(); })
+      .catch(err => { state.inboxError = err.message; render(); });
+    return;
+  }
+  if (name === 'team-add') {
+    const nm = form.querySelector('#tm-name').value.trim(), role = form.querySelector('#tm-role').value.trim(), slack = form.querySelector('#tm-slack').value.trim();
+    api('/api/team', { method: 'POST', body: JSON.stringify({ name: nm, role, slack }) })
+      .then(s => { state.live = s; state.teamError = ''; render(); $('tm-name')?.focus(); })
+      .catch(err => { state.teamError = err.message; render(); });
+    return;
+  }
+  if (name === 'setup') {
+    const nm = form.querySelector('#setup-name').value.trim();
+    if (!nm) { state.formError = 'Enter your name. Cards say they were asked on your behalf.'; render(); $('setup-name')?.focus(); return; }
+    api('/api/profile', { method: 'POST', body: JSON.stringify({ name: nm, setupDone: true }) })
+      .then(s => { state.live = s; state.formError = ''; addLiveSource(); toast('You’re set up.'); go('home'); })
+      .catch(err => { state.formError = err.message; render(); });
+    return;
+  }
+  if (name === 'unlock') {
+    const password = form.querySelector('#unlock-pw').value;
+    const username = form.querySelector('#unlock-user')?.value.trim() || '';
+    if (!password) { state.formError = 'Enter the password.'; render(); $('unlock-pw')?.focus(); return; }
+    api('/api/login', { method: 'POST', body: JSON.stringify({ username, email: username, password }) })
+      .then(async s => {
+        state.live = s; state.formError = '';
+        addLiveSource(); await liveLoadKnown();
+        if (slackCards()) { try { state.liveCards = await api('/api/slack/cards'); } catch {} }
+        livePoll();
+        state.dataMode = 'real'; saveMode('real');
+        toast('Signed in. Showing your account.');
+        go('home');
+      })
+      .catch(err => { state.formError = err.message; render(); $('unlock-pw')?.focus(); });
+    return;
+  }
+  if (name === 'live-known') { liveSaveKnown(form); return; }
+  if (name === 'live-folder') { liveAddFolder(form); return; }
+  if (name === 'live-repo') { liveAddRepo(form); return; }
+  if (name === 'live-slack-card') { const f = state.forceSend; state.forceSend = false; liveSendCard(form, f); return; }
   if (name === 'ask-person') {
     const who = form.querySelector('select').value;
     const id = 'ad-' + (++clock);
@@ -1030,6 +1838,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (e.target.hasAttribute && e.target.hasAttribute('data-scrim')) {
     state.fileId = null;
+    state.liveFileId = null;
     render();
     return;
   }
@@ -1053,6 +1862,8 @@ document.addEventListener('submit', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'folder-upload') { uploadFolder(t.files); return; }
+  if (t.name === 'card-to') { state.cardTo = t.value; const d = $('slack-draft'); if (d) state.cardDraft = d.value; loadBudget(t.value); render(); return; }
   if (t.name === 'policy') { state.policy = t.value; render(); }
   if (t.name === 'alerts') { state.notifyCards = t.checked; render(); }
   if (t.name === 'source') {
@@ -1068,15 +1879,734 @@ document.addEventListener('keydown', e => {
     $('q').focus();
   }
   if (e.key === 'Escape') {
-    if (state.fileId) { state.fileId = null; render(); }
+    if (state.fileId || state.liveFileId) { state.fileId = null; state.liveFileId = null; render(); }
     else if (state.bell) { state.bell = false; render(); }
     else if (state.correcting) { state.correcting = false; state.formError = ''; render(); }
   }
 });
 
+
+// ---------- Local mode: a folder on this machine, served by server.mjs ----------
+
+const LIVE_PASSAGES = new Map();
+const liveFolders = () => (state.live && state.live.folders) || [];
+const liveRepos = () => (state.live && state.live.github && state.live.github.repos) || [];
+const liveSlack = () => (state.live && state.live.slack) || { configured: false, connected: false, channels: [] };
+const slackCards = () => Boolean(liveSlack().connected && liveSlack().interactive);
+const liveAllow = () => ({
+  folder: Boolean(liveFolders().length && sourceBy('local')?.mode === 'allow'),
+  github: Boolean(liveRepos().length && sourceBy('github')?.mode === 'allow'),
+  slack: Boolean(liveSlack().passages && sourceBy('slack-live')?.mode === 'allow'),
+});
+const liveNames = () => { const a = liveAllow(); return [...(a.folder ? liveFolders().map(f => f.name) : []), ...(a.github ? liveRepos().map(r => r.name) : []), ...(a.slack ? [`Slack (${liveSlack().team})`] : [])].join(', '); };
+const liveOn = () => { if (!realMode()) return false; const a = liveAllow(); return a.folder || a.github || a.slack; };
+
+function addLiveSource() {
+  if (!SOURCES) return;
+  const sl = sourceBy('slack-live');
+  if (!liveSlack().connected) { if (sl) SOURCES.splice(SOURCES.indexOf(sl), 1); }
+  else if (sl) { sl.path = `${liveSlack().team} · ${liveSlack().channels.length} channels`; }
+  else SOURCES.unshift({ id: 'slack-live', label: 'Slack workspace', path: `${liveSlack().team} · ${liveSlack().channels.length} channels`, items: 0, mode: 'allow' });
+  const gh = sourceBy('github');
+  if (!liveRepos().length) { if (gh) SOURCES.splice(SOURCES.indexOf(gh), 1); }
+  else if (gh) { gh.path = liveRepos().map(r => r.name).join(', '); }
+  else SOURCES.unshift({ id: 'github', label: 'GitHub repos', path: liveRepos().map(r => r.name).join(', '), items: 0, mode: 'allow' });
+  const existing = sourceBy('local');
+  if (!liveFolders().length) { if (existing) SOURCES.splice(SOURCES.indexOf(existing), 1); return; }
+  const summary = liveFolders().map(f => f.path).join(', ');
+  if (existing) { existing.path = summary; existing.items = state.live.files; return; }
+  SOURCES.unshift({ id: 'local', label: 'My folders', path: summary, items: state.live.files, mode: 'allow' });
+}
+
+async function api(pathname, options = {}) {
+  const res = await fetch(pathname, { headers: { 'content-type': 'application/json' }, ...options });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.locked && state.live) {
+    state.live = { locked: true, hosted: state.live.hosted };
+    state.dataMode = 'sample';
+  }
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+// While cards are out on Slack, check for answers every few seconds.
+let pollTimer = null;
+function livePoll() {
+  clearInterval(pollTimer);
+  if (!slackCards()) return;
+  pollTimer = setInterval(async () => {
+    if (!state.authed || document.hidden) return;
+    let cards;
+    try { cards = await api('/api/slack/cards'); } catch { return; }
+    const before = new Map(state.liveCards.map(c => [c.id, c.status]));
+    const answered = cards.filter(c => c.status === 'known' && before.get(c.id) === 'waiting');
+    const changed = JSON.stringify(cards) !== JSON.stringify(state.liveCards);
+    state.liveCards = cards;
+    if (answered.length) {
+      await liveLoadKnown();
+      toast(`${answered[0].by} answered on Slack: ${answered[0].question}`);
+    }
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    if (changed && !typing && ['home'].includes(state.view)) render();
+  }, 6000);
+}
+
+async function liveStart() {
+  try {
+    state.live = await api('/api/status');
+    // A reset on the server: forget this browser's remembered sign-in, even a guest one.
+    let seen = ''; try { seen = localStorage.getItem('index.epoch') || ''; localStorage.setItem('index.epoch', state.live.epoch || ''); } catch {}
+    if (seen && state.live.epoch && seen !== state.live.epoch && savedSession()) {
+      saveSession(''); state.authed = false; state.dataMode = 'sample'; state.view = 'login';
+    }
+    if (state.live.locked) {
+      // The server session ended (signed out elsewhere, or 14 days passed): back to the landing page.
+      if (savedSession() === 'account') { saveSession(''); state.authed = false; state.dataMode = 'sample'; }
+      render(); return;
+    }
+  } catch {
+    state.live = null; // Static hosting (Vercel) or plain http.server: stay on the sample.
+    if (savedSession() === 'account') { saveSession('guest'); state.dataMode = 'sample'; render(); }
+    return;
+  }
+  // Still signed in on the server: go straight back into the account.
+  if (savedSession() === 'account' && !state.authed) {
+    state.authed = true;
+    state.dataMode = savedMode();
+    state.view = 'home';
+  }
+  addLiveSource();
+  await liveLoadKnown();
+  if (slackCards()) { try { state.liveCards = await api('/api/slack/cards'); } catch {} }
+  livePoll();
+  render();
+}
+
+async function liveLoadKnown() {
+  try { state.liveKnown = await api('/api/known'); } catch { state.liveKnown = []; }
+}
+
+async function liveAsk(q) {
+  const seq = ++state.liveSeq;
+  state.liveResult = { loading: true };
+  state.forceCard = false; state.cardTo = null; state.cardDraft = null; state.slackBudget = {};
+  go('ask');
+  let result;
+  try {
+    result = await api('/api/ask', { method: 'POST', body: JSON.stringify({ q, sources: liveAllow() }) });
+  } catch (err) {
+    result = { error: err.message };
+  }
+  if (seq !== state.liveSeq) return;
+  for (const c of result.cites || []) LIVE_PASSAGES.set(c.id, c);
+  if (slackCards() && !state.slackUsers) { try { state.slackUsers = await api('/api/slack/users'); } catch { state.slackUsers = []; } }
+  state.liveResult = result;
+  state.correcting = false;
+  if (slackCards() && result.whoSlack) loadBudget(result.whoSlack);
+  if (state.view === 'ask') render();
+}
+
+function timeAgo(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (!isFinite(m)) return '';
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} hour${h === 1 ? '' : 's'} ago` : new Date(iso).toLocaleDateString();
+}
+function when(iso) {
+  const d = new Date(iso);
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const day = d.toDateString() === new Date().toDateString() ? 'today' : d.toDateString() === tomorrow.toDateString() ? 'tomorrow' : d.toLocaleDateString([], { weekday: 'long' });
+  return `${day} at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+function liveClips(cites) {
+  if (!cites || !cites.length) return '';
+  return `<div class="clips">${cites.map(c =>
+    `<button type="button" data-act="live-open" data-arg="${esc(c.id)}"${c.stale ? ' class="is-stale"' : ''}>${esc(c.title)}${c.stale ? ' · out of date' : ''}</button>`).join('')}</div>`;
+}
+
+function liveStaleNotes(cites) {
+  const stale = (cites || []).filter(c => c.stale && c.why);
+  return stale.map(c => `<p class="hint">${esc(c.title)} looks out of date: ${esc(c.why)}</p>`).join('');
+}
+
+function slackBlockHTML() {
+  const sl = liveSlack();
+  let body;
+  if (!sl.configured) {
+    body = slackConnectHTML();
+  } else if (!sl.connected) {
+    body = `<p class="problem" style="font-size:13.5px">${esc(sl.error || 'Could not connect to Slack.')}</p>
+      <p class="hint"><button class="text" type="button" data-act="live-slack-sync">Try again</button></p>`;
+  } else {
+    const rows = sl.channels.map(c => `<li><span class="grow"><strong>#${esc(c.name)}</strong><span class="muted">${c.messages} message${c.messages === 1 ? '' : 's'} · ${c.threads} thread${c.threads === 1 ? '' : 's'}</span></span></li>`).join('');
+    body = `<p class="muted" style="font-size:13.5px;margin:0 0 4px">${esc(sl.team)}${sl.syncedAt ? ` · synced ${esc(new Date(sl.syncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}` : ''}</p>
+      ${rows ? `<ul class="flist">${rows}</ul>` : ''}
+      ${sl.error ? `<p class="problem" style="font-size:13.5px">${esc(sl.error)}</p>` : ''}
+      <p class="hint muted">${sl.interactive ? '' : sl.cardsEnabled ? 'Cards are off until Socket Mode connects. ' : 'Cards are off. Add SLACK_APP_TOKEN to .env to send them. '}
+        <button class="text" type="button" data-act="live-slack-sync">Sync now</button>${sl.fromEnv ? '' : ' · <button class="text" type="button" data-act="slack-disconnect">Disconnect</button>'}</p>`;
+  }
+  return `<h3 class="gh-h"><img src="${iconURL('slack')}" alt=""> Slack</h3>${body}`;
+}
+
+function slackCardHTML(r) {
+  if (!slackCards()) return '';
+  // Index said a teammate isn't needed: keep the card closed unless the PM insists.
+  if (r.pingNeeded === false && !state.forceCard) {
+    return `<section class="slackcard noping" aria-labelledby="slack-card-h">
+      <h3 id="slack-card-h"><img src="${iconURL('slack')}" alt=""> No card needed</h3>
+      <p>${esc(r.pingReason || 'The files already cover this.')} Index saves cards for questions only a person can settle.</p>
+      <p><button class="text" type="button" data-act="live-force-card">Ask someone anyway</button></p>
+    </section>`;
+  }
+  const users = state.slackUsers || [];
+  const pick = state.cardTo ?? (r.whoSlack || suggestedPeople(r).find(t => t.score > 0)?.id || '');
+  const opt = u => `<option value="${esc(u.id)}" ${u.id === pick ? 'selected' : ''}>${esc(u.name)}${u.title ? ` · ${esc(u.title)}` : ''}</option>`;
+  const me = (state.live?.account?.name || '').toLowerCase();
+  const team = (state.live?.team || []).filter(t => t.slackId && t.name.toLowerCase() !== me).map(t => ({ id: t.slackId, name: t.name, title: t.role }));
+  const teamIds = new Set(team.map(t => t.id));
+  const options = `<option value="">Pick a person</option>`
+    + (team.length ? `<optgroup label="Your team">${team.map(opt).join('')}</optgroup><optgroup label="Everyone in Slack">` : '')
+    + users.filter(u => !teamIds.has(u.id)).map(opt).join('') + (team.length ? '</optgroup>' : '');
+  const tags = suggestedPeople(r);
+  const b = pick && state.slackBudget[pick];
+  const plan = b && b.plan !== 'send' ? `<p class="plan plan-${b.plan}">${esc(b.detail)}</p>` : '';
+  const label = b?.plan === 'bundle' ? 'Add to their open card' : b?.plan === 'queue' ? 'Send tomorrow morning' : 'Send card on Slack';
+  return `<section class="slackcard" aria-labelledby="slack-card-h">
+    <h3 id="slack-card-h"><img src="${iconURL('slack')}" alt=""> Ask the person who knows</h3>
+    ${r.pingNeeded && r.pingReason ? `<p class="muted" style="margin:0 0 10px;font-size:14px">${esc(r.pingReason)}</p>` : ''}
+    <form class="stack" data-form="live-slack-card" novalidate>
+      <p class="lbl">Send a card to</p>
+      ${tags.length ? `<div class="tags" role="group" aria-label="Suggested people">${tags.map(t => `<button type="button" class="tag${t.id === pick ? ' on' : ''}" data-act="live-pick-person" data-arg="${esc(t.id)}" aria-pressed="${t.id === pick}">
+          <span class="initial">${esc(t.name[0])}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.reason)}</small></span></button>`).join('')}</div>` : ''}
+      <label for="slack-to" class="${tags.length ? 'muted small' : 'lbl'}">${tags.length ? 'Someone else' : 'Send a card to'}</label>
+      <select id="slack-to" name="card-to">${options}</select>
+      ${plan}
+      <label for="slack-draft">${(r.draft || r.answer) ? 'Draft they can confirm' : 'Draft (optional)'}</label>
+      <textarea id="slack-draft" placeholder="Leave empty to let them write it">${esc(state.cardDraft ?? (r.draft || r.answer || ''))}</textarea>
+      <div class="actions"><button class="btn solid" type="submit">${label}</button></div>
+      ${state.slackError ? `<p class="problem">${esc(state.slackError)}</p>` : ''}
+    </form>
+  </section>`;
+}
+
+// Who to ask: Index's pick first, then teammates named in the cited files, then the team.
+function suggestedPeople(r) {
+  const me = (state.live?.account?.name || '').toLowerCase();
+  const team = (state.live?.team || []).filter(t => t.slackId && t.name.toLowerCase() !== me);
+  const cites = r.cites || [];
+  const scored = team.map(t => {
+    const first = t.name.split(' ')[0];
+    const named = new RegExp(`\\b(${t.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i');
+    let score = 0, reason = '';
+    if (r.whoSlack && r.whoSlack === t.slackId) { score += 5; reason = 'Index’s pick'; }
+    for (const c of cites) {
+      const hit = named.test(c.owner || '') ? 'Owns' : named.test(c.passage || '') ? 'Named in' : '';
+      if (!hit) continue;
+      score += hit === 'Owns' ? 3 : 2;
+      if (!reason) reason = `${hit} ${c.title}`;
+    }
+    return { id: t.slackId, name: t.name, role: t.role, score, reason: reason || t.role || 'On your team' };
+  }).filter(t => t.score > 0).sort((a, b) => b.score - a.score);
+  if (scored.length) return scored.slice(0, 4);
+  return team.slice(0, 4).map(t => ({ id: t.slackId, name: t.name, score: 0, reason: t.role || 'On your team' }));
+}
+
+async function loadBudget(to) {
+  if (!to || state.slackBudget[to]) return;
+  try { state.slackBudget[to] = await api(`/api/slack/budget?to=${encodeURIComponent(to)}`); } catch { return; }
+  if (state.view === 'ask') { const d = $('slack-draft'); if (d) state.cardDraft = d.value; render(); }
+}
+
+function liveKnownForm(r) {
+  const draft = r.draft || r.answer || '';
+  return `<form class="stack" data-form="live-known" novalidate>
+    ${slackCards() ? '<p class="muted" style="margin-top:18px">Or, if you already know the answer:</p>' : ''}
+    <label for="live-answer">${draft ? 'The answer, as you would file it' : 'Write the answer'}</label>
+    <textarea id="live-answer" placeholder="Write what you know">${esc(draft)}</textarea>
+    <label for="live-by">Who confirmed it</label>
+    <input id="live-by" autocomplete="off" value="${esc(r.who || 'You')}">
+    <div class="actions"><button class="btn solid" type="submit">Save as known answer</button></div>
+    ${state.formError ? `<p class="problem">${esc(state.formError)}</p>` : ''}
+    ${slackCards() ? '' : '<p class="hint">Connect Slack in Settings to send this as a card to the person who knows. For now, file what you learn and Index will use it next time.</p>'}
+  </form>`;
+}
+
+function renderLiveAsk() {
+  const r = state.liveResult || {};
+  let body;
+  if (r.loading) {
+    body = `<p class="muted" role="status">Reading ${esc(liveNames())}${state.live.drafting ? ' and drafting an answer' : ''}…</p>`;
+  } else if (r.error) {
+    body = `<p class="problem">${esc(r.error)}</p>`;
+  } else if (r.mode === 'known') {
+    body = `<blockquote class="draft">${esc(r.known.answer)}</blockquote>
+      <p class="filed">${esc(r.known.by)} confirmed this on ${esc(new Date(r.known.at).toLocaleDateString())}, so Index didn't ask again.</p>
+      ${liveClips(r.cites)}${liveStaleNotes(r.cites)}`;
+  } else if (r.mode === 'answered') {
+    body = `<blockquote class="draft">${esc(r.answer)}</blockquote>
+      ${liveClips(r.cites)}
+      <p class="filed">From your files.</p>
+      ${liveStaleNotes(r.cites)}
+      ${state.correcting ? liveKnownForm(r) : `<div class="actions">
+        <button class="btn" type="button" data-act="live-file">Confirm and file it</button>
+        <button class="btn" type="button" data-act="live-correct">Correct</button></div>`}`;
+  } else if (r.mode === 'passages') {
+    body = `<p class="gap">These passages match. Add an Anthropic API key to .env to get a drafted answer.</p>
+      ${r.cites.map(c => `<div class="item"><button type="button" class="text" data-act="live-open" data-arg="${esc(c.id)}">${esc(c.title)}</button>
+        <p class="clip muted">${esc(c.path)}</p><p class="clip">${esc(c.passage.slice(0, 280))}</p></div>`).join('')}
+      ${slackCardHTML(r)}${liveKnownForm(r)}`;
+  } else if (r.mode === 'sent') {
+    const c = r.sent.card || {};
+    const head = r.sent.mode === 'duplicate'
+      ? `Someone already asked this. ${esc(c.toName)} has the card${c.sentAt ? `, sent ${esc(timeAgo(c.sentAt))}` : ''}, so Index didn’t ask again.`
+      : r.sent.mode === 'queued'
+      ? `${esc(c.toName)} already got the most cards Index sends in a day. This one goes ${esc(when(c.sendAfter))}, bundled with anything else for them.`
+      : r.sent.mode === 'bundled'
+      ? `Added to the card ${esc(c.toName)} already has open, as one message. No second ping.`
+      : `Card sent to ${esc(c.toName)} on Slack.`;
+    body = `<p class="filed">${head}</p>
+      <p>They can confirm, correct, or pass it on from Slack. Their answer is filed here, and Index will use it next time.</p>
+      ${r.sent.mode === 'duplicate' ? `<p><button class="text" type="button" data-act="live-force-send">Send a new card anyway</button></p>` : ''}
+      ${r.draft ? `<blockquote class="draft">${esc(r.draft)}</blockquote>` : ''}
+      ${liveClips(r.cites)}
+      <p><button class="btn" type="button" data-act="home">Back to home</button></p>`;
+  } else {
+    body = `<p class="gap">${esc(r.gap || 'Nothing in your sources settles this.')}</p>
+      ${r.who ? `<p>${esc(r.who)} would likely know.</p>` : ''}
+      ${r.draft ? `<blockquote class="draft">${esc(r.draft)}</blockquote>` : ''}
+      ${liveClips(r.cites)}${liveStaleNotes(r.cites)}
+      ${slackCardHTML(r)}${liveKnownForm(r)}`;
+  }
+  return `<div class="wrap">
+    <p><button class="text" type="button" data-act="home">Back to home</button></p>
+    <p class="muted">${liveNames() ? `Asked of ${esc(liveNames())}` : 'Your data'}</p>
+    <h1>${esc(state.q)}</h1>
+    ${body}
+    ${footer()}
+  </div>`;
+}
+
+async function liveSendCard(form, force = false) {
+  const r = state.liveResult || {};
+  const to = form.querySelector('#slack-to').value;
+  const draft = form.querySelector('#slack-draft').value.trim();
+  if (!to) { state.slackError = 'Pick who should get the card.'; render(); $('slack-to')?.focus(); return; }
+  state.slackError = '';
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const sent = await api('/api/slack/cards', { method: 'POST', body: JSON.stringify({ question: state.q, draft, to, force, cites: (r.cites || []).map(c => ({ title: c.title, url: c.url })) }) });
+    state.slackBudget = {};
+    state.cardDraft = null;
+    state.liveResult = { ...r, mode: 'sent', sent, draft, to };
+    try { state.liveCards = await api('/api/slack/cards'); } catch {}
+    livePoll();
+    const n = sent.card?.toName || 'them';
+    toast(sent.mode === 'duplicate' ? 'Already asked. Waiting on that card.' : sent.mode === 'queued' ? `Queued for ${n}.` : sent.mode === 'bundled' ? `Added to ${n}'s open card.` : `Sent to ${n} on Slack.`);
+  } catch (err) {
+    state.slackError = err.message;
+  }
+  render();
+}
+
+async function liveAddRepo(form) {
+  const value = form.querySelector('#repo-name').value.trim();
+  state.repoDraft = value;
+  if (!value) { state.repoError = 'Enter a repo, like octocat/Hello-World.'; render(); $('repo-name')?.focus(); return; }
+  state.repoError = '';
+  const btn = form.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Syncing…';
+  try {
+    const token = form.querySelector('#repo-token')?.value.trim() || '';
+    state.live = await api('/api/github/repos', { method: 'POST', body: JSON.stringify({ repo: value, token }) });
+    addLiveSource();
+    state.repoDraft = '';
+    const r = state.live.github.repos[state.live.github.repos.length - 1];
+    toast(`Added ${r.name}: ${r.files} doc${r.files === 1 ? '' : 's'}, ${r.issues} issues and pull requests.`);
+  } catch (err) {
+    state.repoError = err.message;
+  }
+  render();
+}
+
+async function liveAddFolder(form) {
+  const input = form.querySelector('#folder-path');
+  const value = input.value.trim();
+  state.folderDraft = value;
+  if (!value) { state.folderError = 'Enter a folder path, like ~/Documents/specs.'; render(); $('folder-path')?.focus(); return; }
+  state.folderError = '';
+  const btn = form.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Reading…';
+  try {
+    state.live = await api('/api/folders', { method: 'POST', body: JSON.stringify({ path: value }) });
+    addLiveSource();
+    state.folderDraft = '';
+    const added = state.live.folders[state.live.folders.length - 1];
+    toast(`Added ${added.name}: ${added.files} files.`);
+  } catch (err) {
+    state.folderError = err.message;
+  }
+  render();
+}
+
+async function liveSaveKnown(form) {
+  const r = state.liveResult || {};
+  const answer = form.querySelector('#live-answer').value.trim();
+  const by = form.querySelector('#live-by').value.trim() || 'You';
+  if (!answer) {
+    state.formError = 'Write the answer first.';
+    render();
+    $('live-answer')?.focus();
+    return;
+  }
+  await liveFile(answer, by, r.cites || []);
+}
+
+async function liveFile(answer, by, cites) {
+  try {
+    const entry = await api('/api/known', { method: 'POST', body: JSON.stringify({ question: state.q, answer, by, cites: cites.map(c => c.id) }) });
+    state.formError = '';
+    state.correcting = false;
+    state.liveResult = { mode: 'known', known: entry, cites };
+    await liveLoadKnown();
+    state.live.known = state.liveKnown.length;
+    toast('Filed. Index will use this answer next time.');
+  } catch (err) {
+    state.formError = err.message;
+  }
+  render();
+}
+
+function onLiveAct(act, arg) {
+  if (act === 'live-open') { state.liveFileId = arg; render(); document.querySelector('[aria-label="Close evidence"]')?.focus(); return; }
+  if (act === 'live-correct') { state.correcting = true; render(); $('live-answer')?.focus(); return; }
+  if (act === 'live-file') { const r = state.liveResult; liveFile(r.answer, 'You', r.cites || []); return; }
+  if (act === 'live-known') {
+    const k = state.liveKnown.find(x => x.id === arg);
+    if (!k) return;
+    state.q = k.question;
+    state.liveResult = { mode: 'known', known: k, cites: (k.cites || []).map(id => LIVE_PASSAGES.get(id)).filter(Boolean) };
+    go('ask');
+    return;
+  }
+  if (act === 'live-slack-sync') {
+    toast('Syncing Slack…');
+    api('/api/slack/sync', { method: 'POST' })
+      .then(s => { state.live = s; addLiveSource(); toast(liveSlack().error || 'Slack is up to date.'); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-pick-folder') {
+    state.picking = true; state.folderError = ''; render();
+    api('/api/folders/pick', { method: 'POST' })
+      .then(s => {
+        if (s.cancelled) return;
+        state.live = s; addLiveSource();
+        const added = s.folders[s.folders.length - 1];
+        toast(`Added ${added.name}: ${added.files} files.`);
+      })
+      .catch(err => { state.folderError = err.message; })
+      .finally(() => { state.picking = false; render(); });
+    return;
+  }
+  if (act === 'live-force-card') { state.forceCard = true; render(); return; }
+  if (act === 'live-setup-done') {
+    api('/api/profile', { method: 'POST', body: JSON.stringify({ setupDone: true }) })
+      .then(s => { state.live = s; state.folderError = state.repoError = ''; addLiveSource(); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-inbox-confirm') {
+    const q = state.live.inbox.find(x => x.id === arg);
+    api('/api/inbox/answer', { method: 'POST', body: JSON.stringify({ id: arg, answer: q.draft }) })
+      .then(async s => { state.live = s; await liveLoadKnown(); toast('Confirmed. Index will use this the next time anyone asks.'); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-inbox-correct') { state.inboxCorrect = arg; state.inboxPass = null; state.inboxError = ''; render(); $(`ic-${arg}`)?.focus(); return; }
+  if (act === 'live-inbox-pass') { state.inboxPass = arg; state.inboxCorrect = null; state.inboxError = ''; render(); return; }
+  if (act === 'live-inbox-cancel') { state.inboxPass = state.inboxCorrect = null; state.inboxError = ''; render(); return; }
+  if (act === 'live-overlap-ask') { const o = state.live.overlaps.find(x => x.id === arg); askAndPick(o.ask.question, o.ask.to); return; }
+  if (act === 'live-overlap-dismiss' || act === 'live-overlap-undo') {
+    api('/api/overlaps/dismiss', { method: 'POST', body: JSON.stringify({ id: arg, dismissed: act === 'live-overlap-dismiss' }) }).then(s => { state.live = s; render(); }).catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-stale-ask') {
+    const d = state.live.stale.find(x => x.key === arg);
+    const owner = d.owner.replace(/\s*\(.*\)$/, '');
+    askAndPick(`Can ${d.title} be updated? ${d.why}`, owner);
+    return;
+  }
+  if (act === 'live-stale-fixed') {
+    api('/api/stale/resolve', { method: 'POST', body: JSON.stringify({ key: arg }) }).then(s => { state.live = s; toast('Marked as fixed.'); render(); }).catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-pick-person') {
+    const d = $('slack-draft'); if (d) state.cardDraft = d.value;
+    state.cardTo = arg; loadBudget(arg); render();
+    return;
+  }
+  if (act === 'live-force-send') {
+    const r = state.liveResult;
+    state.liveResult = { ...r, mode: 'conflict', sent: null };
+    state.forceCard = true; state.cardTo = r.to; state.forceSend = true;
+    render();
+    return;
+  }
+  if (act === 'live-repo-remove') {
+    api('/api/github/repos/remove', { method: 'POST', body: JSON.stringify({ repo: arg }) })
+      .then(s => { state.live = s; addLiveSource(); toast(`Removed ${arg}.`); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-repo-sync') {
+    toast('Syncing GitHub…');
+    api('/api/github/sync', { method: 'POST' })
+      .then(s => { state.live = s; addLiveSource(); toast('GitHub is up to date.'); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-remove') {
+    api('/api/folders/remove', { method: 'POST', body: JSON.stringify({ path: arg }) })
+      .then(s => { state.live = s; addLiveSource(); toast(`Removed ${arg}.`); render(); })
+      .catch(err => toast(err.message));
+    return;
+  }
+  if (act === 'live-reindex') {
+    api('/api/reindex', { method: 'POST' })
+      .then(() => api('/api/status'))
+      .then(s => { state.live = s; addLiveSource(); toast(`Read ${s.files} files again.`); render(); })
+      .catch(err => toast(err.message));
+  }
+}
+
+const CONNECTORS = [
+  { id: 'slack', name: 'Slack', icon: 'slack' },
+  { id: 'github', name: 'GitHub', icon: 'github' },
+];
+const iconURL = slug => `https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${slug}.svg`;
+
+function sourcesPanelHTML() {
+  const live = realMode();
+  // Folders: the real ones from server.mjs, or the sample company's.
+  const folders = live
+    ? liveFolders().map(f => ({ name: f.name, path: f.path, shown: f.uploaded ? `Uploaded · ${f.files} file${f.files === 1 ? '' : 's'}` : f.path, files: f.files, blocked: sourceBy('local')?.mode === 'block' }))
+    : SOURCES.filter(s => ['specs', 'code', 'desktop', 'downloads'].includes(s.id)).map(s => ({ name: s.label, path: s.path, files: s.items, blocked: s.mode === 'block' }));
+  const total = folders.reduce((n, f) => n + (f.files || 0), 0);
+  const list = folders.map(f => `<li><span class="grow"><strong>${esc(f.name)}</strong><span class="muted">${esc(f.shown || f.path)}${f.blocked ? ' · blocked' : ''}</span></span>
+      ${live ? `<button class="x" type="button" data-act="live-remove" data-arg="${esc(f.path)}" aria-label="Remove ${esc(f.name)}">Remove</button>` : ''}</li>`).join('');
+  const add = live && state.live.hosted
+    ? `<div class="addf">
+        <label class="btn solid upload-btn" ${state.uploading ? 'aria-disabled="true"' : ''}>${state.uploading ? esc(state.uploading) : 'Upload folder…'}
+          <input type="file" id="folder-upload" webkitdirectory directory multiple hidden ${state.uploading ? 'disabled' : ''}></label>
+      </div>${state.folderError ? `<p class="problem">${esc(state.folderError)}</p>` : ''}
+      <p class="hint muted">Index uploads the text files in the folder (Markdown, txt, csv, json, yaml, html) and skips everything else.</p>`
+    : live
+    ? `<form class="addf" data-form="live-folder" novalidate>
+        <label class="sr" for="folder-path">Folder path</label>
+        ${state.live.canPick ? `<button class="btn solid" type="button" data-act="live-pick-folder" ${state.picking ? 'disabled' : ''}>${state.picking ? 'Choose in the window that opened…' : 'Choose folder…'}</button>` : ''}
+        <input id="folder-path" autocomplete="off" placeholder="${state.live.canPick ? 'or type a path, like ~/Documents/specs' : '~/Documents/specs'}" value="${esc(state.folderDraft || '')}">
+        <button class="btn${state.live.canPick ? '' : ' solid'}" type="submit">Add</button>
+      </form>${state.folderError ? `<p class="problem">${esc(state.folderError)}</p>` : ''}`
+    : '<p class="hint muted">Run Index on your machine with <code>npm start</code> to add your own folders.</p>';
+  const connected = live ? [...(liveRepos().length ? ['github'] : []), ...(liveSlack().connected ? ['slack'] : [])] : ['slack'].filter(id => sourceBy(id)?.mode === 'allow');
+  const tiles = CONNECTORS.map(c => {
+    const on = connected.includes(c.id);
+    return `<li class="conn${on ? ' on' : ''}" title="${esc(c.name)}${on ? ' · connected' : ' · not connected yet'}">
+      <span class="conn-icon"><img src="${iconURL(c.icon)}" alt=""></span>
+      <span class="conn-name">${esc(c.name)}</span>
+      <span class="conn-state">${on ? 'Connected' : live && c.id === 'github' ? 'Add a repo' : live && c.id === 'slack' ? 'Set up below' : 'Soon'}</span></li>`;
+  }).join('');
+  return `<section id="sources-panel" class="srcpanel" aria-labelledby="sources-h">
+    <div class="srcpanel-head">
+      <h2 id="sources-h">Sources</h2>
+      <p class="muted">${folders.length} folder${folders.length === 1 ? '' : 's'} · ${total} files${live && liveRepos().length ? ` · ${liveRepos().length} repo${liveRepos().length === 1 ? '' : 's'}` : ''}${live ? ` · ${state.live.drafting ? 'Claude drafts answers' : 'no API key, passages only'}` : ' · sample company'}</p>
+    </div>
+    <div class="srcpanel-body">
+      <div class="folders">
+        <h3>Folders</h3>
+        <ul class="flist">${list || '<li class="muted">No folders yet.</li>'}</ul>
+        ${add}
+        ${live ? githubBlockHTML() + slackBlockHTML() : ''}
+      </div>
+      <div class="connectors">
+        <h3>Connectors</h3>
+        <ul class="conns">${tiles}</ul>
+      </div>
+    </div>
+  </section>`;
+}
+
+function githubBlockHTML() {
+  const gh = state.live.github || { token: false, repos: [] };
+  const rows = gh.repos.map(r => `<li><span class="grow"><strong>${esc(r.name)}</strong><span class="muted">${r.error
+      ? `<span class="problem" style="font-size:13px">${esc(r.error)}</span>`
+      : `${r.files || 0} doc${r.files === 1 ? '' : 's'} · ${r.issues || 0} issue${r.issues === 1 ? '' : 's'} and pull requests${r.private ? ' · private' : ''}${r.syncedAt ? ` · synced ${esc(new Date(r.syncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}` : ''}`}</span></span>
+      <button class="x" type="button" data-act="live-repo-remove" data-arg="${esc(r.name)}" aria-label="Remove ${esc(r.name)}">Remove</button></li>`).join('');
+  return `<h3 class="gh-h"><img src="${iconURL('github')}" alt=""> GitHub repos</h3>
+    <ul class="flist">${rows || '<li class="muted">No repos yet.</li>'}</ul>
+    <form class="addf" data-form="live-repo" novalidate>
+      <label class="sr" for="repo-name">Repo</label>
+      <input id="repo-name" autocomplete="off" placeholder="owner/repo or a github.com link" value="${esc(state.repoDraft || '')}">
+      <button class="btn solid" type="submit">Add repo</button>
+      ${gh.token ? '' : `<details class="tok"><summary>Private repo?</summary>
+        <label for="repo-token">Fine-grained token with read-only Contents, Issues, Pull requests, and Metadata</label>
+        <input id="repo-token" type="password" autocomplete="off" placeholder="github_pat_…">
+      </details>`}
+    </form>
+    ${state.repoError ? `<p class="problem">${esc(state.repoError)}</p>` : ''}
+    <p class="hint muted">${gh.token
+      ? 'Private repos work: a GitHub token is set for this account.'
+      : ''}
+      ${gh.repos.length ? '<button class="text" type="button" data-act="live-repo-sync">Sync now</button>' : ''}</p>`;
+}
+
+function renderRealHome() {
+  const has = liveFolders().length || liveRepos().length || liveSlack().connected;
+  return `<div class="wrap">
+    ${has ? liveHomeHTML() : `${inboxHTML()}${overlapsHTML()}<section class="empty-real">
+      <h2>Connect your first source</h2>
+      <p class="muted">Add a folder on this machine, a GitHub repo, or Slack. Then ask what another team decided.</p>
+      <p><button class="btn solid" type="button" data-act="settings">Open Settings</button></p>
+    </section>`}
+    ${footer()}
+  </div>`;
+}
+
+function liveHomeHTML() {
+  if (!liveOn()) return '<p class="muted">All your sources are blocked in Settings. Allow one to ask questions.</p>';
+  const known = state.liveKnown.slice(0, 8);
+  const waiting = state.liveCards.filter(c => c.status === 'waiting' || c.status === 'queued');
+  return `${inboxHTML()}${overlapsHTML()}${waiting.length ? `<section id="slack-waiting"><h2>Waiting on Slack</h2>${waiting.map(c => `<div class="line"><span class="grow"><strong>${esc(c.question)}</strong><span class="clip">${c.status === 'queued' ? `For ${esc(c.toName)}, goes out ${esc(when(c.sendAfter))}` : `With ${esc(c.toName)}, sent ${esc(timeAgo(c.sentAt || c.at))}`}</span></span></div>`).join('')}</section>` : ''}<section id="folder">
+    <h2>Known from your sources</h2>
+    ${known.length ? known.map(k => row(k.question, k.answer, 'live-known', k.id)).join('') : '<p class="muted">Ask a question about your folders or repos. Answers you file show up here.</p>'}
+  </section>`;
+}
+
+// Passages shown on home cards open in the same evidence view as an ask's citations.
+function homeClips(id, cites) {
+  return liveClips((cites || []).map((c, i) => {
+    const s = (state.live?.stale || []).find(x => x.folder === c.folder && x.path === c.path);
+    const p = { id: `${id}-${i}`, mtime: state.live?.indexedAt || new Date().toISOString(), ...c, stale: Boolean(s), why: s?.why || '' };
+    LIVE_PASSAGES.set(p.id, p);
+    return p;
+  }));
+}
+
+function inboxHTML() {
+  const items = (state.live?.inbox || []);
+  const open = items.filter(q => q.status === 'needs-you');
+  const done = items.filter(q => q.status !== 'needs-you');
+  if (!items.length) return '';
+  const teamOpts = (state.live?.team || []).filter(t => t.name !== state.live?.account?.name).map(t => `<option>${esc(t.name)}</option>`).join('');
+  const card = q => {
+    const correcting = state.inboxCorrect === q.id, passing = state.inboxPass === q.id;
+    return `<article class="card open" aria-labelledby="iq-${q.id}">
+      <div class="tab">Needs you</div>
+      <p class="from"><span class="initial">${esc(q.from[0])}</span> ${esc(q.from)} asked</p>
+      <p class="muted" style="font-size:14px">${esc(q.workstream || '')}</p>
+      <h2 id="iq-${q.id}" style="font-size:1.35rem;margin:8px 0">${esc(q.question)}</h2>
+      ${q.gap ? `<p class="gap muted">${esc(q.gap)}</p>` : ''}
+      ${correcting ? `<form class="stack" data-form="inbox-correct" data-id="${q.id}" novalidate>
+          <label for="ic-${q.id}">${q.draft ? 'Correction' : 'Your answer'}</label>
+          <textarea id="ic-${q.id}" placeholder="Write what you know">${esc(q.draft)}</textarea>
+          <div class="actions"><button class="btn solid" type="submit">Save answer</button><button class="btn" type="button" data-act="live-inbox-cancel">Cancel</button></div>
+        </form>`
+        : `<blockquote class="draft">${q.draft ? esc(q.draft) : '<span class="muted">No draft yet. You’re the one who’d know.</span>'}</blockquote>`}
+      ${homeClips(q.id, q.cites)}
+      ${passing ? `<form class="addf" data-form="inbox-pass" data-id="${q.id}" novalidate>
+          <label class="sr" for="ip-${q.id}">Pass to</label><select id="ip-${q.id}">${teamOpts}</select>
+          <button class="btn solid" type="submit">Pass it on</button><button class="btn" type="button" data-act="live-inbox-cancel">Cancel</button>
+        </form>` : correcting ? '' : `<div class="actions">
+          ${q.draft ? `<button class="btn solid" type="button" data-act="live-inbox-confirm" data-arg="${q.id}">Confirm</button>` : ''}
+          <button class="btn${q.draft ? '' : ' solid'}" type="button" data-act="live-inbox-correct" data-arg="${q.id}">${q.draft ? 'Correct' : 'Answer'}</button>
+          <button class="btn" type="button" data-act="live-inbox-pass" data-arg="${q.id}">Not me</button>
+        </div>`}
+      ${state.inboxError && (correcting || passing) ? `<p class="problem">${esc(state.inboxError)}</p>` : ''}
+    </article>`;
+  };
+  return `<section id="needs">
+    <h2>Needs you</h2>
+    ${open.length ? open.map(card).join('') : '<p class="muted">Nothing is waiting on you.</p>'}
+    ${done.map(q => `<div class="line"><span class="grow"><strong>${esc(q.question)}</strong><span class="clip">${q.status === 'known' ? `You answered: ${esc(q.answer)}` : `Passed to ${esc(q.passedTo)}`}</span></span></div>`).join('')}
+  </section>`;
+}
+
+function staleHTML() {
+  const docs = state.live?.stale || [];
+  if (!docs.length) return '';
+  return `<section id="stale">
+    <h2>Possibly out of date</h2>
+    ${docs.map(d => {
+      const owner = (d.owner || '').replace(/\s*\(.*\)$/, '');
+      return `<div class="item stale-item">
+        <p class="stale-flag">Out of date</p>
+        <strong>${esc(d.title)}</strong> <span class="muted" style="font-size:13.5px">${esc(d.path)}${owner ? ` · ${esc(owner)}` : ''}</span>
+        <p class="clip" style="margin:6px 0 10px">${esc(d.why)}</p>
+        <div class="actions">
+          ${owner ? `<button class="btn solid" type="button" data-act="live-stale-ask" data-arg="${esc(d.key)}">Ask ${esc(owner.split(' ')[0])} to update it</button>` : ''}
+          <button class="btn" type="button" data-act="live-stale-fixed" data-arg="${esc(d.key)}">It’s fixed</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+function overlapsHTML() {
+  const all = state.live?.overlaps || [];
+  if (!all.length) return '';
+  const open = all.filter(o => !o.dismissed), hidden = all.filter(o => o.dismissed);
+  return `<section id="overlaps">
+    <h2>Overlaps</h2>
+    ${open.map(o => `<div class="item">
+      <strong>${esc(o.title)}</strong>
+      <p class="clip" style="-webkit-line-clamp:3;margin:6px 0 8px">${esc(o.summary)}</p>
+      <p class="from" style="font-size:14px">${o.people.map(n => `<span class="initial">${esc(n[0])}</span> ${esc(n)}`).join(' &nbsp; ')}</p>
+      ${homeClips(o.id, o.cites)}
+      <div class="actions">
+        <button class="btn solid" type="button" data-act="live-overlap-ask" data-arg="${o.id}">Ask ${esc(o.ask.to.split(' ')[0])} about it</button>
+        <button class="btn" type="button" data-act="live-overlap-dismiss" data-arg="${o.id}" aria-label="Dismiss ${esc(o.title)}">Dismiss</button>
+      </div>
+    </div>`).join('') || '<p class="muted">No open overlaps.</p>'}
+    ${hidden.map(o => `<p class="muted" style="font-size:14px">${esc(o.title)}. <button class="text" type="button" data-act="live-overlap-undo" data-arg="${o.id}">Undo dismiss</button></p>`).join('')}
+  </section>`;
+}
+
+// Runs an ask and picks the teammate to send the card to.
+async function askAndPick(question, name) {
+  state.q = question;
+  await liveAsk(question);
+  const t = (state.live?.team || []).find(x => x.name === name);
+  if (t?.slackId) { state.cardTo = t.slackId; loadBudget(t.slackId); }
+  if (state.view === 'ask') render();
+}
+
+function liveOverlay() {
+  if (!state.liveFileId) return '';
+  const c = LIVE_PASSAGES.get(state.liveFileId);
+  if (!c) return '';
+  return `<div class="scrim" data-scrim>
+    <article class="evidence" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+      <p><button class="btn" type="button" data-act="close-file" aria-label="Close evidence">Close</button></p>
+      <p class="muted">${c.source === 'github' ? `GitHub · ${esc(c.folder)}/${esc(c.path)}` : c.source === 'slack' ? 'Slack' : `${esc(c.folder)}/${esc(c.path)}`} · ${c.source === 'folder' || !c.source ? 'modified' : 'updated'} ${esc(new Date(c.mtime).toLocaleDateString())}</p>
+      ${c.url && /^https:\/\/github\.com\//.test(c.url) ? `<p><a class="text" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Open on GitHub</a></p>` : ''}
+      ${c.url && /^https:\/\/[a-z0-9-]+\.slack\.com\//.test(c.url) ? `<p><a class="text" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Open in Slack</a></p>` : ''}
+      <h2 id="ev-title">${esc(c.title)}</h2>
+      ${c.owner ? `<p class="from">${esc(c.owner)}</p>` : ''}
+      ${c.stale ? `<p class="problem">Out of date${c.why ? `: ${esc(c.why)}` : ''}</p>` : ''}
+      <p class="passage" style="white-space:pre-wrap">${esc(c.passage)}</p>
+    </article>
+  </div>`;
+}
+
 window.__audit = audit;
 resetData();
+if (savedSession() === 'guest') { state.authed = true; state.dataMode = 'sample'; }
 render();
+liveStart();
 </script>
 </body>
 </html>

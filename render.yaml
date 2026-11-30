@@ -1,0 +1,47 @@
+# Render blueprint for the hosted Index server.
+# In Render: New > Blueprint, pick this repo, then fill in the secret values it asks for.
+services:
+  - type: web
+    name: index
+    runtime: node
+    plan: starter          # a persistent disk needs a paid plan; the free plan forgets uploads and answers on every restart
+    region: oregon
+    buildCommand: npm ci
+    startCommand: node server.mjs
+    healthCheckPath: /index.html
+    autoDeploy: true
+    disk:
+      name: index-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20.17.0"
+      - key: INDEX_HOSTED
+        value: "1"
+      - key: INDEX_DATA_DIR
+        value: /var/data
+      - key: SUPABASE_URL          # accounts: your Supabase project URL
+        sync: false
+      - key: SUPABASE_ANON_KEY     # accounts: the project's anon (publishable) key
+        sync: false
+      - key: INDEX_OWNER_EMAIL     # the account that gets the sources below
+        sync: false
+      - key: INDEX_USERNAME        # only if you skip Supabase: one shared username
+        sync: false
+      - key: INDEX_PASSWORD        # only if you skip Supabase: one shared password
+        sync: false
+      - key: INDEX_SESSION_SECRET  # any long random string; keeps people signed in across deploys
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: SLACK_APP_TOKEN
+        sync: false
+      - key: YOUR_NAME
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPOS
+        value: felicia-yan/index-prototype

@@ -1,0 +1,7 @@
+# The Vercel site is only the static page. Everything else stays out of it.
+*
+!index.html
+!icons
+!icons/**
+!people
+!people/**
