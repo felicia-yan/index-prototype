@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://immigration-potato-safari-emphasis.trycloudflare.com/api/:path*"
+      "destination": "https://mary-phi-florists-matches.trycloudflare.com/api/:path*"
     }
   ]
 }
